@@ -3670,7 +3670,7 @@ $$\text{정}n\text{각형: 한 호에 대한 중심각 }\frac{360^\circ}{n},\ \t
   const r = String.raw;
   (window.__UNITS_M3 = window.__UNITS_M3 || []).push({
     id: 'stat3', no: 7, part: '통계', title: '통계',
-    summary: '대푯값(평균·중앙값·최빈값), 분산과 표준편차, 산포도 비교, 산점도와 상관관계',
+    summary: '대푯값(평균·중앙값·최빈값), 분산과 표준편차, 산포도 비교, 사분위수와 상자그림, 산점도와 상관관계',
     sections: [
       {
         title: "대푯값",
@@ -3861,6 +3861,74 @@ $$\text{두 집단을 합친 분산(개수 같을 때)}=\frac{v_1+v_2}{2}+\frac{
 </ul>`
       },
       {
+        title: "사분위수와 상자그림",
+        body: r`
+<p class="lead-line">자료를 크기순으로 늘어놓고 <strong>4등분</strong>하는 세 값이 <strong>사분위수</strong>예요. 이 값들로 자료의 흩어진 모양을 한 장에 그린 것이 <strong>상자그림</strong>이에요.</p>
+
+<div class="def"><strong class="label">개념</strong>
+<ul>
+<li><strong>사분위수</strong>: 자료를 작은 값부터 크기순으로 나열하여 4등분할 때의 세 값 — 작은 쪽부터 <strong>제1사분위수 $Q_1$</strong>, <strong>제2사분위수 $Q_2$</strong>, <strong>제3사분위수 $Q_3$</strong></li>
+<li>$Q_2$ 는 전체 자료의 <strong>중앙값</strong>이에요.</li>
+<li>$Q_1$ 은 중앙값 $Q_2$ 보다 작은(아래쪽) 절반 자료의 중앙값, $Q_3$ 은 $Q_2$ 보다 큰(위쪽) 절반 자료의 중앙값이에요.</li>
+<li><strong>사분범위</strong> $=Q_3-Q_1$ (가운데 $50\%$ 자료가 퍼진 정도)</li>
+<li><strong>상자그림</strong>: 최솟값, $Q_1$, $Q_2$, $Q_3$, 최댓값 <strong>다섯 수</strong>를 상자와 선(수염)으로 나타낸 그림</li>
+</ul>
+</div>
+
+<div class="formula">
+<p><strong>사분위수 구하는 순서</strong></p>
+<ol>
+<li>자료를 작은 값부터 순서대로 나열한다.</li>
+<li>전체의 중앙값 $Q_2$ 를 구한다.</li>
+<li>$Q_2$ 를 기준으로 자료를 아래쪽 절반·위쪽 절반으로 나눈다. (자료의 개수가 <strong>홀수</strong>이면 가운데 값 $Q_2$ 는 <strong>빼고</strong> 나눈다.)</li>
+<li>아래쪽 절반의 중앙값이 $Q_1$, 위쪽 절반의 중앙값이 $Q_3$ 이다.</li>
+</ol>
+</div>
+
+<div class="ex"><strong class="label">예시 ① (짝수 개)</strong>
+<p class="exq">자료 $2,\ 4,\ 5,\ 7,\ 8,\ 10,\ 12,\ 13,\ 15,\ 19$ ($10$ 개)의 사분위수와 사분범위를 구하세요.</p>
+<p class="exa">이미 크기순이에요. 가운데 두 수 $8,\ 10$ 의 평균 → $Q_2=9$.<br>
+아래쪽 절반 $2,\ 4,\ 5,\ 7,\ 8$ 의 중앙값 → $Q_1=5$, 위쪽 절반 $10,\ 12,\ 13,\ 15,\ 19$ 의 중앙값 → $Q_3=13$.<br>
+사분범위 $=13-5=8$. <strong>답: $Q_1=5,\ Q_2=9,\ Q_3=13$, 사분범위 $8$</strong></p>
+</div>
+
+<div class="ex"><strong class="label">예시 ② (홀수 개)</strong>
+<p class="exq">자료 $3,\ 6,\ 7,\ 9,\ 11,\ 12,\ 16$ ($7$ 개)의 사분위수를 구하세요.</p>
+<p class="exa">가운데 값 $Q_2=9$. $9$ 는 <strong>빼고</strong> 나누면 아래쪽 $3,\ 6,\ 7$, 위쪽 $11,\ 12,\ 16$.<br>
+$Q_1=6$, $Q_3=12$. <strong>답: $Q_1=6,\ Q_2=9,\ Q_3=12$</strong></p>
+</div>
+
+<p><strong>예시 ① 의 상자그림</strong></p>
+<svg viewBox="0 0 290 160" width="100%" style="max-width:360px;display:block;margin:8px auto" role="img" aria-label="상자그림" font-size="11" fill="currentColor" text-anchor="middle"><line x1="20" y1="125" x2="260" y2="125" stroke="currentColor"/><line x1="20" y1="125" x2="20" y2="130" stroke="currentColor"/><text x="20" y="144">0</text><line x1="80" y1="125" x2="80" y2="130" stroke="currentColor"/><text x="80" y="144">5</text><line x1="140" y1="125" x2="140" y2="130" stroke="currentColor"/><text x="140" y="144">10</text><line x1="200" y1="125" x2="200" y2="130" stroke="currentColor"/><text x="200" y="144">15</text><line x1="260" y1="125" x2="260" y2="130" stroke="currentColor"/><text x="260" y="144">20</text><line x1="44" y1="75" x2="80" y2="75" stroke="#2563eb" stroke-width="2"/><line x1="176" y1="75" x2="248" y2="75" stroke="#2563eb" stroke-width="2"/><line x1="44" y1="62" x2="44" y2="88" stroke="#2563eb" stroke-width="2"/><line x1="248" y1="62" x2="248" y2="88" stroke="#2563eb" stroke-width="2"/><rect x="80" y="50" width="96" height="50" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><line x1="128" y1="50" x2="128" y2="100" stroke="#dc2626" stroke-width="3"/><text x="44" y="36">최솟값</text><text x="80" y="36">Q₁</text><text x="128" y="36">Q₂</text><text x="176" y="36">Q₃</text><text x="248" y="36">최댓값</text></svg>
+
+<div class="why"><strong class="label">상자그림 읽는 법</strong>
+<ul>
+<li><strong>상자</strong>의 왼쪽 끝이 $Q_1$, 오른쪽 끝이 $Q_3$, 상자 안의 선이 중앙값 $Q_2$ 예요.</li>
+<li>왼쪽 수염의 끝이 최솟값, 오른쪽 수염의 끝이 최댓값이에요.</li>
+<li>구간 <strong>(최솟값~$Q_1$), ($Q_1$~$Q_2$), ($Q_2$~$Q_3$), ($Q_3$~최댓값)</strong> 에는 각각 자료가 <strong>약 $25\%$ 씩</strong> 들어 있어요. 짧은 구간일수록 자료가 빽빽하게 모여 있다는 뜻이에요.</li>
+<li><strong>상자의 길이 $=$ 사분범위</strong>. 상자가 길수록 가운데 자료가 넓게 흩어져 있어요 (산포도가 커요). 전체 길이(수염 끝~끝)는 범위(최댓값 $-$ 최솟값)예요.</li>
+<li>중앙값 선이 상자 안에서 한쪽으로 치우쳐 있으면 자료의 분포도 그쪽으로 치우쳐 있어요.</li>
+</ul>
+<p>두 반을 비교할 때: 중앙값이 더 오른쪽이면 대체로 점수가 높고, 상자가 더 좁으면 점수가 고르게 모여 있어요.</p>
+</div>
+
+<div class="warn"><strong class="label">자주 하는 실수</strong>
+<ul>
+<li>자료가 <strong>홀수 개</strong>일 때 중앙값을 $Q_1$, $Q_3$ 계산에 넣어 버리기 (빼고 나눠야 해요)</li>
+<li>자료를 <strong>크기순으로 정렬하지 않고</strong> 가운데를 찾기</li>
+<li>사분범위와 <strong>범위</strong>(최댓값$-$최솟값) 헷갈리기: 상자의 길이는 사분범위예요.</li>
+<li>상자그림만으로는 평균이나 자료의 <strong>정확한 개수</strong>를 알 수 없어요. "상자가 더 길다"가 "자료가 더 많다"는 뜻은 아니에요.</li>
+</ul>
+</div>
+`,
+        tip: r`
+<ul>
+<li>먼저 <strong>정렬</strong> → 개수 세기 → $Q_2$ → 절반씩 나누기. 이 순서를 그대로 쓰면 틀릴 일이 거의 없어요.</li>
+<li>"$25\%$ 의 자료가 들어 있는 구간"은 상자그림에서 <strong>인접한 두 눈금 사이</strong>예요. 전체가 $n$ 개이면 한 구간에 약 $\frac{n}{4}$ 개예요.</li>
+<li>"$Q_1$ 보다 작은 자료는 전체의 약 $25\%$, $Q_3$ 이상은 약 $25\%$" — 비율 문제에 그대로 써요.</li>
+</ul>`
+      },
+      {
         title: "산점도와 상관관계",
         body: r`
 <p class="lead-line">두 변량 사이의 관계를 점으로 한눈에 보는 그림이 <strong>산점도</strong>예요. 점들이 어떤 모양으로 흩어져 있는지에 따라 <strong>상관관계</strong>를 말할 수 있어요.</p>
@@ -3976,6 +4044,14 @@ $$\text{평균}=\frac{\text{총합}}{\text{개수}},\quad \text{분산}=\frac{(\
       {
         q: r`키와 발 크기의 산점도에서 점들이 오른쪽 위로 모일 때 두 변량 사이의 상관관계는?`,
         a: r`한 변량이 커질 때 다른 변량도 커지는 경향이므로 양의 상관관계<br><strong>답: 양의 상관관계</strong>`
+      },
+      {
+        q: r`자료 $1,\ 3,\ 4,\ 6,\ 7,\ 9,\ 10,\ 12$ 의 제1사분위수, 제2사분위수, 제3사분위수를 구하시오.`,
+        a: r`중앙값 $Q_2=\dfrac{6+7}{2}=6.5$. 아래쪽 절반 $1,\ 3,\ 4,\ 6$ 의 중앙값 $Q_1=\dfrac{3+4}{2}=3.5$, 위쪽 절반 $7,\ 9,\ 10,\ 12$ 의 중앙값 $Q_3=\dfrac{9+10}{2}=9.5$<br><strong>답: $Q_1=3.5,\ Q_2=6.5,\ Q_3=9.5$</strong>`
+      },
+      {
+        q: r`어떤 반 학생 $40$ 명의 점수를 조사한 상자그림에서 $Q_1=62,\ Q_2=70,\ Q_3=81$ 이다. 사분범위와, $70$ 점 이상 $81$ 점 이하인 학생 수를 구하시오.`,
+        a: r`사분범위 $=81-62=19$. $Q_2$ 에서 $Q_3$ 까지는 전체의 약 $25\%$ 이므로 $40\times\dfrac{1}{4}=10$<br><strong>답: 사분범위 $19$, 약 $10$ 명</strong>`
       }
     ]
   });
@@ -5278,6 +5354,72 @@ r`
 })();
 
   
+
+(function () {
+  const r = String.raw;
+  window.EASY = window.EASY || {};
+  window.EASY['stat3'] = window.EASY['stat3'] || [];
+  window.EASY['stat3'].splice(3, 0, r`
+<div class="easy">
+  <p class="easy-badge">🧒 아주 쉽게 이해하기</p>
+  <p class="easy-one">한 줄로 말하면: <b>줄 세운 친구들을 키 순서대로 4덩어리로 똑같이 나누는 선 3개가 사분위수이고, 그걸 한 장에 그린 그림이 상자그림이에요.</b></p>
+
+  <div class="easy-box"><strong>🍰 이렇게 생각해 봐요</strong>
+    <p>긴 케이크를 <b>똑같은 4조각</b>으로 자르려면 칼을 몇 번 넣어야 할까요? 정답은 <b>3번</b>이에요. 이 3번의 칼자국이 바로 <b>사분위수</b>예요. 왼쪽부터 첫 번째 칼자국이 $Q_1$, 가운데 칼자국이 $Q_2$, 세 번째 칼자국이 $Q_3$ 이에요.</p>
+    <p>가운데 칼자국 $Q_2$ 는 반으로 가르는 선이니까 <b>중앙값</b>과 똑같아요.</p>
+  </div>
+
+  <div class="easy-step"><strong>👣 하나씩 따라 해 봐요</strong>
+    <ol>
+      <li>숫자를 <b>작은 것부터 순서대로</b> 줄 세워요. (제일 중요해요!)</li>
+      <li>한가운데 값을 찾아요. 이게 $Q_2$ 예요.</li>
+      <li>가운데를 기준으로 <b>왼쪽 반</b>과 <b>오른쪽 반</b>으로 나눠요.</li>
+      <li>왼쪽 반의 한가운데가 $Q_1$, 오른쪽 반의 한가운데가 $Q_3$ 예요.</li>
+    </ol>
+    <p>예) $2,\ 4,\ 6,\ 8,\ 10,\ 12,\ 14$ (7개). 가운데는 $8$ 이니까 $Q_2=8$.</p>
+    <p>숫자가 <b>홀수 개</b>일 때는 가운데 $8$ 은 어느 쪽에도 넣지 않고 <b>빼요</b>. 왼쪽 반은 $2,\ 4,\ 6$ 이니까 $Q_1=4$, 오른쪽 반은 $10,\ 12,\ 14$ 이니까 $Q_3=12$.</p>
+    <p>숫자가 <b>짝수 개</b>일 때는 정확히 반으로 갈라져요. 예) $1,\ 3,\ 5,\ 7,\ 9,\ 11$ 이면 $Q_2=\dfrac{5+7}{2}=6$, 왼쪽 반 $1,\ 3,\ 5$ 의 가운데 $Q_1=3$, 오른쪽 반 $7,\ 9,\ 11$ 의 가운데 $Q_3=9$.</p>
+  </div>
+
+  <div class="easy-box"><strong>📦 상자그림은 이렇게 생겼어요</strong>
+    <p>다섯 개 숫자(가장 작은 값, $Q_1$, $Q_2$, $Q_3$, 가장 큰 값)를 이렇게 그려요.</p>
+    <ul>
+      <li><b>상자</b>: $Q_1$ 부터 $Q_3$ 까지 (가운데 반이 모여 있는 곳)</li>
+      <li><b>상자 안의 선</b>: $Q_2$ (중앙값)</li>
+      <li><b>양쪽으로 뻗은 선(수염)</b>: 가장 작은 값, 가장 큰 값까지</li>
+    </ul>
+    <p>상자가 <b>길쭉하면</b> 숫자들이 넓게 흩어져 있다는 뜻이고, <b>짧으면</b> 모여 있다는 뜻이에요. 네 칸(수염 두 칸, 상자 두 칸)에는 친구들이 각각 <b>$4$ 분의 $1$</b>씩 서 있어요.</p>
+  </div>
+
+  <div class="easy-box words"><strong>📖 어려운 말 풀이</strong>
+    <ul>
+      <li><b>사분위수</b>: 줄 세운 자료를 4덩어리로 나누는 3개의 선 위의 값</li>
+      <li><b>제1·제2·제3사분위수</b>: 첫 번째·두 번째·세 번째 칼자국 ($Q_1,\ Q_2,\ Q_3$)</li>
+      <li><b>사분범위</b>: $Q_3-Q_1$. 상자의 길이예요. 가운데 반이 얼마나 퍼져 있나를 보여 줘요.</li>
+      <li><b>범위</b>: 가장 큰 값 $-$ 가장 작은 값. (사분범위와 달라요!)</li>
+      <li><b>상자그림</b>: 다섯 숫자를 상자와 선으로 그린 그림</li>
+    </ul>
+  </div>
+
+  <div class="easy-box remember"><strong>⭐ 꼭 기억하기</strong>
+    <ul>
+      <li>먼저 <b>작은 순서로 정리</b>하기</li>
+      <li>$Q_2$ 는 중앙값, $Q_1$ 은 왼쪽 반의 가운데, $Q_3$ 은 오른쪽 반의 가운데</li>
+      <li>홀수 개이면 가운데 값은 <b>빼고</b> 반으로 나누기</li>
+      <li>상자의 길이 $=$ 사분범위 $=Q_3-Q_1$</li>
+    </ul>
+  </div>
+
+  <div class="easy-box oops"><strong>⚠️ 이건 헷갈리지 마요</strong>
+    <p>상자그림에서 상자가 더 길다고 해서 학생이 더 많은 건 아니에요. 상자 길이는 <b>얼마나 퍼져 있는지</b>만 알려 주고, 사람 수는 알려 주지 않아요.</p>
+  </div>
+
+  <div class="easy-box"><strong>🎯 직접 해 봐요</strong>
+    <details class="easy-q"><summary>① 자료 $3,\ 5,\ 7,\ 9,\ 11,\ 13,\ 15$ 의 $Q_1,\ Q_2,\ Q_3$ 는?</summary><div class="easy-a">가운데 $9$ 가 $Q_2$. 왼쪽 반 $3,\ 5,\ 7$ 의 가운데 $Q_1=5$, 오른쪽 반 $11,\ 13,\ 15$ 의 가운데 $Q_3=13$. <b>답: $Q_1=5,\ Q_2=9,\ Q_3=13$</b></div></details>
+    <details class="easy-q"><summary>② $Q_1=20$, $Q_3=35$ 이면 상자의 길이(사분범위)는?</summary><div class="easy-a">$35-20=15$. <b>답: $15$</b></div></details>
+  </div>
+</div>`);
+})();
 
 (function () {
   const r = String.raw;
@@ -9454,4 +9596,83 @@ r`
   };
 
   Object.assign(window.GEN, { stat3: [S0, S1, S2, S3] });
+})();
+
+  
+
+/* 중3 통계: 사분위수와 상자그림 (새 개념 3번 위치에 끼워 넣음) */
+(function () {
+  const { R, shuffle, sol } = window.H;
+  const sorted = a => a.slice().sort((p, q) => p - q);
+  const med = a => { const n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; };
+  const quart = a => { const s = sorted(a), n = s.length; return { s, n, q1: med(s.slice(0, Math.floor(n / 2))), q2: med(s), q3: med(s.slice(Math.ceil(n / 2))), lo: s.slice(0, Math.floor(n / 2)), hi: s.slice(Math.ceil(n / 2)) }; };
+  const L = a => a.join(',\\ ');
+  const t = x => String(x);
+  const distinct = (n, lo, hi) => { const set = new Set(); while (set.size < n) set.add(R(lo, hi)); return [...set]; };
+  const stepsQ = o => [
+    `크기순으로 나열하면 $${L(o.s)}$ ($${o.n}$ 개)`,
+    o.n % 2 ? `개수가 홀수이므로 가운데 값 $Q_2=${t(o.q2)}$ (이 값은 빼고 나눕니다)` : `가운데 두 값의 평균 $Q_2=${t(o.q2)}$`,
+    `아래쪽 절반 $${L(o.lo)}$ 의 중앙값 $Q_1=${t(o.q1)}$`,
+    `위쪽 절반 $${L(o.hi)}$ 의 중앙값 $Q_3=${t(o.q3)}$`,
+  ];
+
+  const L1 = [
+    () => {
+      const n = R(7, 11), o = quart(shuffle(distinct(n, 1, 40)));
+      return { q: `다음 자료의 제1사분위수, 제2사분위수, 제3사분위수를 구하시오.<br>$${L(shuffle(o.s))}$`, a: sol(stepsQ(o), `Q_1=${t(o.q1)},\\ Q_2=${t(o.q2)},\\ Q_3=${t(o.q3)}`) };
+    },
+    () => {
+      const n = R(7, 12), o = quart(distinct(n, 5, 60)), iq = o.q3 - o.q1;
+      return { q: `다음 자료의 사분범위를 구하시오.<br>$${L(shuffle(o.s))}$`, a: sol([...stepsQ(o), `사분범위 $=Q_3-Q_1=${t(o.q3)}-${t(o.q1)}=${t(iq)}$`], t(iq)) };
+    },
+    () => {
+      const q1 = R(10, 40), q2 = q1 + R(3, 15), q3 = q2 + R(3, 15), mn = q1 - R(3, 9), mx = q3 + R(3, 20);
+      return { q: `어떤 자료의 상자그림에서 최솟값 $${mn}$, $Q_1=${q1}$, $Q_2=${q2}$, $Q_3=${q3}$, 최댓값 $${mx}$ 이다. 사분범위와 범위를 각각 구하시오.`,
+        a: sol([`사분범위 $=Q_3-Q_1=${q3}-${q1}=${q3 - q1}$`, `범위 $=$ 최댓값 $-$ 최솟값 $=${mx}-${mn}=${mx - mn}$`], `사분범위 $${q3 - q1}$, 범위 $${mx - mn}$`, true) };
+    },
+  ];
+
+  const L2 = [
+    () => {
+      const n = R(11, 16), o = quart(shuffle(distinct(n, 10, 99)));
+      return { q: `다음 자료의 제3사분위수를 구하시오.<br>$${L(shuffle(o.s))}$`, a: sol(stepsQ(o), t(o.q3)) };
+    },
+    () => {
+      const k = R(5, 15), n = 4 * k, a = R(40, 70), b = a + R(8, 15), c = b + R(8, 15);
+      const kind = R(0, 2);
+      if (kind === 0) return { q: `학생 $${n}$ 명의 점수를 조사한 상자그림에서 $Q_1=${a},\\ Q_2=${b},\\ Q_3=${c}$ 이다. 점수가 $${a}$ 점 이상 $${c}$ 점 이하인 학생은 약 몇 명인가?`, a: sol([`$Q_1$ 에서 $Q_3$ 사이에는 전체의 약 $50\\%$ 가 있습니다.`, `$${n}\\times\\dfrac{1}{2}=${n / 2}$`], `$${n / 2}$ 명`, true) };
+      if (kind === 1) return { q: `학생 $${n}$ 명의 점수를 조사한 상자그림에서 $Q_1=${a},\\ Q_2=${b},\\ Q_3=${c}$ 이다. 점수가 $${c}$ 점보다 높은 학생은 약 몇 명인가?`, a: sol([`$Q_3$ 보다 큰 자료는 전체의 약 $25\\%$ 입니다.`, `$${n}\\times\\dfrac{1}{4}=${k}$`], `$${k}$ 명`, true) };
+      return { q: `학생 $${n}$ 명의 점수를 조사한 상자그림에서 $Q_1=${a},\\ Q_2=${b},\\ Q_3=${c}$ 이다. 점수가 $${b}$ 점 이하인 학생은 약 몇 명인가?`, a: sol([`중앙값 $Q_2$ 이하인 자료는 전체의 약 $50\\%$ 입니다.`, `$${n}\\times\\dfrac{1}{2}=${n / 2}$`], `$${n / 2}$ 명`, true) };
+    },
+    () => {
+      const s = distinct(8, 3, 60).sort((p, q) => p - q), m = R(1, 1) && (s[3] + s[4]) / 2;
+      const x = s[4], low = s.slice(0, 4);
+      return { q: `자료 $${L(shuffle([...low, 'x', ...s.slice(5)]))}$ 에서 $x$ 는 $${s[3]}\\lt x\\lt ${s[5]}$ 이다. 이 자료의 중앙값이 $${t(m)}$ 일 때 $x$ 의 값을 구하시오.`,
+        a: sol([`$${s[3]}\\lt x\\lt ${s[5]}$ 이므로 크기순으로 $${s[3]},\\ x$ 가 가운데 두 값입니다.`, `$\\dfrac{${s[3]}+x}{2}=${t(m)}$ 에서 $x=${2 * m}-${s[3]}=${x}$`], t(x)) };
+    },
+  ];
+
+  const L3 = [
+    () => {
+      const mk = () => { const q1 = R(20, 50), q2 = q1 + R(4, 14), q3 = q2 + R(4, 14); return { q1, q2, q3, mn: q1 - R(5, 15), mx: q3 + R(5, 20) }; };
+      let A = mk(), B = mk(); while ((A.q3 - A.q1) === (B.q3 - B.q1)) B = mk();
+      const ia = A.q3 - A.q1, ib = B.q3 - B.q1, big = ia > ib ? 'A' : 'B';
+      return { q: `두 반 $A,\\ B$ 의 점수를 나타낸 상자그림에서 $A$ 반은 $Q_1=${A.q1},\\ Q_2=${A.q2},\\ Q_3=${A.q3}$, $B$ 반은 $Q_1=${B.q1},\\ Q_2=${B.q2},\\ Q_3=${B.q3}$ 이다. 점수가 더 고르게 모여 있다고 할 수 있는 반을 쓰고, 두 반의 사분범위의 차를 구하시오.`,
+        a: sol([`$A$ 반 사분범위 $=${A.q3}-${A.q1}=${ia}$, $B$ 반 사분범위 $=${B.q3}-${B.q1}=${ib}$`, `사분범위(상자의 길이)가 작을수록 가운데 자료가 고르게 모여 있습니다. 더 고른 반은 $${big === 'A' ? 'B' : 'A'}$ 반이고 차는 $${Math.abs(ia - ib)}$`], `$${big === 'A' ? 'B' : 'A'}$ 반, 사분범위의 차 $${Math.abs(ia - ib)}$`, true) };
+    },
+    () => {
+      const n = R(7, 10), base = sorted(distinct(n, 10, 50)), add = R(8, 60), all = base.concat([add]);
+      const o = quart(all), iq = o.q3 - o.q1;
+      return { q: `자료 $${L(shuffle(base))}$ 에 새로운 값 $${add}$ 하나를 더 추가한 자료의 사분범위를 구하시오.`, a: sol([...stepsQ(o), `사분범위 $=${t(o.q3)}-${t(o.q1)}=${t(iq)}$`], t(iq)) };
+    },
+    () => {
+      const q1 = R(10, 30), q2 = q1 + R(2, 9), q3 = q2 + R(2, 9), a = R(2, 4), b = R(1, 9);
+      return { q: `어떤 자료의 $Q_1=${q1},\\ Q_2=${q2},\\ Q_3=${q3}$ 이다. 이 자료의 모든 변량을 $${a}$ 배 한 뒤 $${b}$ 만큼 더한 새 자료의 중앙값과 사분범위를 구하시오.`,
+        a: sol([`변량을 $${a}$ 배 하고 $${b}$ 만큼 더하면 중앙값도 같은 규칙으로 변합니다: $${a}\\times${q2}+${b}=${a * q2 + b}$`, `사분범위는 $${a}$ 배가 되고 더해지는 수는 영향이 없습니다: $${a}\\times(${q3}-${q1})=${a * (q3 - q1)}$`], `중앙값 $${a * q2 + b}$, 사분범위 $${a * (q3 - q1)}$`, true) };
+    },
+  ];
+
+  window.GEN = window.GEN || {};
+  window.GEN.stat3 = window.GEN.stat3 || [];
+  window.GEN.stat3.splice(3, 0, { 1: L1, 2: L2, 3: L3 });
 })();
