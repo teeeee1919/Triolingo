@@ -266,7 +266,37 @@ details.easy-toggle > summary { display: inline-block; cursor: pointer; list-sty
 details.easy-toggle > summary::-webkit-details-marker { display: none; }
 details.easy-toggle[open] > summary { background: #8d6e00; box-shadow: none; }
 details.easy-toggle[open] > summary::after { content: ' (접기)'; font-weight: 600; }
-  </style>
+  /* ===== 진짜 시험지 ===== */
+.ex-bar { position: sticky; top: 56px; z-index: 20; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; margin: 0 0 12px; background: rgba(255,255,255,.96); border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.ex-tool { font: inherit; font-size: 14px; font-weight: 700; padding: 8px 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; }
+.ex-tool.on { background: #1e3a8a; border-color: #1e3a8a; color: #fff; }
+.ex-solbtn { margin-left: auto; background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+.ex-sheet { position: relative; background: #fff; color: #111; border: 1px solid #d4d4d8; box-shadow: 0 6px 24px rgba(15,23,42,.14); padding: 26px 22px 20px; margin: 0 auto; max-width: 880px; font-family: 'Pretendard', 'Noto Serif KR', serif; }
+.ex-head { border-top: 4px double #111; border-bottom: 2px solid #111; padding: 8px 2px 10px; margin-bottom: 14px; }
+.ex-top { display: flex; justify-content: space-between; font-size: 13px; color: #444; }
+.ex-title { margin: 4px 0 0; font-size: 24px; text-align: center; letter-spacing: .04em; }
+.ex-sub { text-align: center; font-size: 14px; color: #333; margin-bottom: 8px; }
+.ex-meta { display: flex; gap: 14px; justify-content: flex-end; font-size: 13px; flex-wrap: wrap; }
+.ex-meta i { display: inline-block; width: 64px; border-bottom: 1px solid #111; height: 1em; vertical-align: baseline; }
+.ex-meta i.s { width: 34px; }
+.ex-cols { column-count: 1; column-gap: 40px; column-rule: 1px solid #999; }
+.ex-prob { break-inside: avoid; padding: 6px 0 18px; min-height: 190px; }
+.ex-q { display: flex; gap: 8px; align-items: flex-start; font-size: 16px; line-height: 1.8; }
+.ex-n { font-weight: 800; min-width: 1.8em; }
+.ex-t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ex-ans { margin-top: 12px; border-top: 2px dashed #888; padding-top: 10px; }
+.ex-anshead { font-weight: 800; margin-bottom: 6px; }
+.ex-a { display: flex; gap: 8px; font-size: 14.5px; line-height: 1.7; padding: 6px 0; border-bottom: 1px dotted #bbb; }
+.ex-a > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ex-a p { margin: 2px 0; }
+.ex-foot { text-align: center; margin-top: 12px; font-size: 13px; color: #555; }
+.ex-ink { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; touch-action: auto; }
+.ex-ink.active { pointer-events: auto; touch-action: none; cursor: crosshair; }
+.ex-nav { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 16px 0 28px; }
+.ex-done { font-weight: 800; width: 100%; text-align: center; }
+@media (min-width: 820px) { .ex-cols { column-count: 2; } .ex-sheet { padding: 34px 38px 24px; } .ex-prob { min-height: 230px; } }
+
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -624,95 +654,103 @@ window.makePool = function (unitId, si, level, n) {
       { label: unit.title, href: `#/math/${gradeId}/${unitId}` }, { label: '문제 풀기' },
     ]);
     const pool = window.makePool(unitId, si, level + 1, TOTAL);
+    const pages = Math.ceil(pool.length / STEP);
     const base = `#/math/${gradeId}/${unitId}/practice/${si}`;
+    const state = Array.from({ length: pages }, () => ({ ink: null, sol: false }));
+    let page = 0, mode = 'move', ink = null;
+
     app.innerHTML = fix(`
       <a class="back" href="#/math/${gradeId}/${unitId}">← 개념으로 돌아가기</a>
-      <div class="levels" style="margin-bottom:14px"><span class="lv-label">난이도</span>
+      <div class="levels" style="margin-bottom:12px"><span class="lv-label">난이도</span>
         ${LEVELS.map((l, i) => `<a class="chip${i === level ? ' on' : ''}" href="${base}/${i}">${l}</a>`).join('')}
       </div>
-      <article class="paper">
-        <header class="paper-head">
-          <div class="paper-title">${unit.title}</div>
-          <div class="paper-sub">${sec.title} · ${LEVELS[level]}</div>
-          <div class="paper-meta"><span>이름 ________</span><span>점수 ____ / ${pool.length}</span></div>
-        </header>
-        <div class="list"></div>
-      </article>`);
-    const list = app.querySelector('.list');
-    let shown = 0;
-
-    function showMore() {
-      list.querySelectorAll('.more-row, .done-msg').forEach(n => n.remove());
-      const to = Math.min(shown + STEP, pool.length);
-      const frag = document.createDocumentFragment();
-      for (let i = shown; i < to; i++) frag.appendChild(makeProblem(pool[i], i + 1));
-      list.appendChild(frag);
-      shown = to;
-      const row = document.createElement('div');
-      if (shown < pool.length) {
-        row.className = 'more-row';
-        row.innerHTML = `<button type="button" class="practice-btn">더 풀기 (${shown} / ${pool.length})</button>`;
-        row.querySelector('button').addEventListener('click', showMore);
-      } else {
-        row.className = 'done-msg';
-        row.innerHTML = `🎉 ${LEVELS[level]} ${pool.length}문제를 모두 풀었어요!<br><a class="practice-btn ghost" href="${base}/${level}" onclick="setTimeout(function(){window.dispatchEvent(new HashChangeEvent('hashchange'))},0)">새 문제로 다시 풀기</a>`;
-      }
-      list.appendChild(row);
-      typeset(list);
-    }
-    showMore();
-  }
-
-  function makeProblem(p, n) {
-    const el = document.createElement('div');
-    el.className = 'prob';
-    el.innerHTML = `
-      <div class="pq"><div class="pn">${n}.</div><div class="pt">${p.q}</div></div>
-      <div class="tools">
-        <button type="button" class="tool" data-t="pen">✏️ 연필</button>
-        <button type="button" class="tool" data-t="eraser">🧽 지우개</button>
-        <button type="button" class="tool" data-t="clear">전체 지우기</button>
-        <button type="button" class="tool" data-t="grow">＋ 공간</button>
-        <button type="button" class="tool solbtn" data-t="sol">정답·풀이 보기</button>
+      <div class="ex-bar" role="toolbar" aria-label="필기 도구">
+        <button type="button" class="ex-tool" data-t="move">✋ 이동</button>
+        <button type="button" class="ex-tool" data-t="pen">✏️ 연필</button>
+        <button type="button" class="ex-tool" data-t="eraser">🧽 지우개</button>
+        <button type="button" class="ex-tool" data-t="clear">🗑 이 쪽 지우기</button>
+        <button type="button" class="ex-tool ex-solbtn" data-t="sol">📖 정답·풀이</button>
       </div>
-      <div class="work"><span class="ph">여기에 풀이를 적어 보세요 (연필 버튼을 누르세요)</span><canvas class="ink"></canvas></div>
-      <div class="sol" hidden>${p.a}</div>`;
-    const work = el.querySelector('.work');
-    const cv = el.querySelector('canvas');
-    const ph = el.querySelector('.ph');
-    const sol = el.querySelector('.sol');
-    const ink = makeInk(cv, work);
-    let mode = null; // 'pen' | 'eraser' | null
+      <div class="ex-stage"></div>`);
+    const stage = app.querySelector('.ex-stage');
+    const bar = app.querySelector('.ex-bar');
 
     function setMode(m) {
       mode = m;
-      work.classList.toggle('pen', !!m);
-      el.querySelector('[data-t="pen"]').classList.toggle('on', m === 'pen');
-      el.querySelector('[data-t="eraser"]').classList.toggle('on', m === 'eraser');
-      ink.setEraser(m === 'eraser');
+      bar.querySelectorAll('[data-t="move"],[data-t="pen"],[data-t="eraser"]').forEach(b => b.classList.toggle('on', b.dataset.t === m));
+      const cv = stage.querySelector('canvas.ex-ink');
+      if (cv) { cv.classList.toggle('active', m !== 'move'); }
+      if (ink) ink.setEraser(m === 'eraser');
     }
-    el.querySelector('.tools').addEventListener('click', ev => {
-      const b = ev.target.closest('.tool');
-      if (!b) return;
+
+    function renderPage() {
+      const from = page * STEP, items = pool.slice(from, from + STEP);
+      const st = state[page];
+      stage.innerHTML = fix(`
+        <article class="ex-sheet">
+          <header class="ex-head">
+            <div class="ex-top"><span>${data.title || data.gradeName + ' 수학'}</span><span class="ex-pg">${page + 1} / ${pages}쪽</span></div>
+            <h2 class="ex-title">${unit.title}</h2>
+            <div class="ex-sub">${sec.title} · ${LEVELS[level]}</div>
+            <div class="ex-meta"><span>이름 <i></i></span><span>날짜 <i></i></span><span>점수 <i class="s"></i> / ${items.length}</span></div>
+          </header>
+          <div class="ex-cols">
+            ${items.map((p, k) => `
+              <section class="ex-prob">
+                <div class="ex-q"><span class="ex-n">${from + k + 1}.</span><div class="ex-t">${p.q}</div></div>
+              </section>`).join('')}
+          </div>
+          <div class="ex-ans"${st.sol ? '' : ' hidden'}>
+            <div class="ex-anshead">정답 및 풀이</div>
+            ${items.map((p, k) => `<div class="ex-a"><span class="ex-n">${from + k + 1}.</span><div>${p.a}</div></div>`).join('')}
+          </div>
+          <footer class="ex-foot">- ${page + 1} -</footer>
+          <canvas class="ex-ink"></canvas>
+        </article>
+        <div class="ex-nav">
+          ${page > 0 ? '<button type="button" class="practice-btn ghost" data-nav="prev">‹ 이전 쪽</button>' : ''}
+          ${page < pages - 1
+            ? `<button type="button" class="practice-btn" data-nav="next">더 풀기 › (${page + 2}쪽)</button>`
+            : `<div class="ex-done">🎉 ${LEVELS[level]} ${pool.length}문제를 모두 풀었어요!</div><a class="practice-btn ghost" href="${base}/${level}" data-again="1">새 문제로 다시 풀기</a>`}
+        </div>`);
+      const sheet = stage.querySelector('.ex-sheet'), cv = stage.querySelector('canvas.ex-ink');
+      ink = makeInk(cv, sheet);
+      if (st.ink) ink.load(st.ink);
+      ink.setEraser(mode === 'eraser');
+      cv.classList.toggle('active', mode !== 'move');
+      bar.querySelector('[data-t="sol"]').textContent = st.sol ? '📖 정답·풀이 숨기기' : '📖 정답·풀이';
+      typeset(stage);
+      window.scrollTo(0, Math.max(0, bar.getBoundingClientRect().top + window.scrollY - 60));
+    }
+
+    function leavePage() { if (ink) state[page].ink = ink.save(); }
+
+    bar.addEventListener('click', ev => {
+      const b = ev.target.closest('.ex-tool'); if (!b) return;
       const t = b.dataset.t;
-      if (t === 'pen') setMode(mode === 'pen' ? null : 'pen');
-      else if (t === 'eraser') setMode(mode === 'eraser' ? null : 'eraser');
-      else if (t === 'clear') { ink.clear(); ph.style.display = ''; }
-      else if (t === 'grow') { work.style.height = (work.offsetHeight + 120) + 'px'; }
+      if (t === 'move' || t === 'pen' || t === 'eraser') setMode(mode === t && t !== 'move' ? 'move' : t);
+      else if (t === 'clear') { if (ink) { ink.clear(); state[page].ink = null; } }
       else if (t === 'sol') {
-        sol.hidden = !sol.hidden;
-        b.textContent = sol.hidden ? '정답·풀이 보기' : '정답·풀이 숨기기';
-        if (!sol.hidden) typeset(sol);
+        const st = state[page]; st.sol = !st.sol;
+        const box = stage.querySelector('.ex-ans'); box.hidden = !st.sol;
+        b.textContent = st.sol ? '📖 정답·풀이 숨기기' : '📖 정답·풀이';
+        if (st.sol) typeset(box);
       }
     });
-    cv.addEventListener('pointerdown', () => { ph.style.display = 'none'; });
-    return el;
+    stage.addEventListener('click', ev => {
+      const nb = ev.target.closest('[data-nav]');
+      if (nb) { leavePage(); page += nb.dataset.nav === 'next' ? 1 : -1; renderPage(); return; }
+      const again = ev.target.closest('[data-again]');
+      if (again) { ev.preventDefault(); route(); }
+    });
+    setMode('move');
+    renderPage();
   }
 
-  /* 캔버스 필기: 포인터 이벤트, 크기 변화 시 그림 유지 */
+  /* 캔버스 필기: 시험지 전체 위에 덮어서 어디에나 쓸 수 있음. 크기가 변해도 그림 유지 */
   function makeInk(cv, wrap) {
     const ctx = cv.getContext('2d');
-    let eraser = false, drawing = false, last = null, w = 0, h = 0, dpr = 1;
+    let eraser = false, drawing = false, last = null, w = 0, h = 0, dpr = window.devicePixelRatio || 1;
 
     function resize() {
       const rw = wrap.clientWidth, rh = wrap.clientHeight;
@@ -720,24 +758,29 @@ window.makePool = function (unitId, si, level, n) {
       const keep = document.createElement('canvas');
       keep.width = cv.width; keep.height = cv.height;
       if (cv.width) keep.getContext('2d').drawImage(cv, 0, 0);
-      dpr = window.devicePixelRatio || 1;
       w = rw; h = rh;
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (keep.width) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(keep, 0, 0); ctx.restore(); }
     }
-    if (window.ResizeObserver) new ResizeObserver(resize).observe(wrap);
-    window.addEventListener('resize', resize);
-    setTimeout(resize, 0);
+    let ro = null;
+    const onWin = () => {
+      if (!cv.isConnected) { window.removeEventListener('resize', onWin); if (ro) ro.disconnect(); return; }
+      resize();
+    };
+    if (window.ResizeObserver) { ro = new ResizeObserver(onWin); ro.observe(wrap); }
+    window.addEventListener('resize', onWin);
+    resize();
 
     const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     function style() {
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.globalCompositeOperation = eraser ? 'destination-out' : 'source-over';
       ctx.strokeStyle = '#1e3a8a';
-      ctx.lineWidth = eraser ? 22 : 2.2;
+      ctx.lineWidth = eraser ? 24 : 2.2;
     }
     cv.addEventListener('pointerdown', e => {
+      if (!cv.classList.contains('active')) return;
       resize();
       drawing = true; last = pos(e);
       try { cv.setPointerCapture(e.pointerId); } catch (_) {}
@@ -758,11 +801,16 @@ window.makePool = function (unitId, si, level, n) {
     const end = () => { drawing = false; last = null; };
     cv.addEventListener('pointerup', end);
     cv.addEventListener('pointercancel', end);
-    cv.addEventListener('pointerleave', end);
 
     return {
       setEraser(v) { eraser = v; },
       clear() { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); },
+      save() { return { url: cv.toDataURL(), w, h }; },
+      load(s) {
+        const img = new Image();
+        img.onload = () => { resize(); ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(img, 0, 0, s.w, s.h); ctx.restore(); };
+        img.src = s.url;
+      },
     };
   }
 
