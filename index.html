@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>쉬운 수학 학습</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <style>
+:root {
+  --bg: #fafafa;
+  --card: #ffffff;
+  --text: #1c1f26;
+  --sub: #6b7280;
+  --line: #e5e7eb;
+  --accent: #3b5bdb;
+  --accent-soft: #edf2ff;
+  --tip: #fff8e6;
+  --tip-line: #f2c94c;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Pretendard", -apple-system, "Segoe UI", "Noto Sans KR", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* 상단바 */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 20px;
+  padding: 14px 24px;
+  background: rgba(255,255,255,.9);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { font-weight: 700; font-size: 18px; color: var(--accent); white-space: nowrap; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; color: var(--sub); }
+.crumbs a:hover { color: var(--accent); }
+.crumbs span.sep { opacity: .5; }
+
+.container { max-width: 880px; margin: 0 auto; padding: 40px 20px 80px; }
+
+h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.02em; }
+h2 { font-size: 21px; margin: 0 0 12px; letter-spacing: -0.01em; }
+h3 { font-size: 17px; margin: 0 0 8px; }
+.lead { color: var(--sub); margin: 0 0 28px; }
+
+/* 선택 카드 */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.grid.wide { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+.choice {
+  display: block;
+  padding: 22px 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.choice:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 6px 18px rgba(59,91,219,.10); }
+.choice .name { font-size: 18px; font-weight: 600; }
+.choice .meta { font-size: 13px; color: var(--sub); margin-top: 4px; }
+.choice.disabled { opacity: .45; pointer-events: none; background: #f3f4f6; }
+.badge {
+  display: inline-block; margin-top: 8px; padding: 1px 9px;
+  font-size: 12px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.choice.disabled .badge { background: #e5e7eb; color: var(--sub); }
+
+.group-title { margin: 34px 0 12px; font-size: 14px; font-weight: 600; color: var(--sub); }
+.group-title:first-of-type { margin-top: 0; }
+
+.unit-num { font-size: 13px; color: var(--accent); font-weight: 600; margin-bottom: 4px; }
+
+/* 단원 상세 */
+.unit-head { margin-bottom: 20px; }
+.unit-head .part { color: var(--accent); font-size: 14px; font-weight: 600; }
+
+.toc {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin: 0 0 28px; padding: 0; list-style: none;
+}
+.toc a {
+  display: block; padding: 5px 14px; font-size: 14px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--card);
+}
+.toc a:hover { border-color: var(--accent); color: var(--accent); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 26px 26px;
+  margin-bottom: 18px;
+}
+.card p { margin: 0 0 12px; }
+.card ul, .card ol { margin: 0 0 12px; padding-left: 22px; }
+.card li { margin-bottom: 4px; }
+.card > *:last-child { margin-bottom: 0; }
+
+.formula {
+  background: var(--accent-soft);
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin: 12px 0;
+  overflow-x: auto;
+}
+
+.tip {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: var(--tip);
+  border-left: 4px solid var(--tip-line);
+  border-radius: 8px;
+  font-size: 15px;
+}
+.tip strong.label { display: block; margin-bottom: 4px; }
+.tip p { margin: 0 0 6px; }
+.tip p:last-child { margin: 0; }
+
+.section-label {
+  margin: 36px 0 14px; font-size: 20px; font-weight: 700;
+}
+
+details.example {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  margin-bottom: 12px;
+}
+details.example summary { cursor: pointer; font-weight: 600; list-style: none; }
+details.example summary::-webkit-details-marker { display: none; }
+details.example summary::before { content: "문제 "; color: var(--accent); }
+details.example .answer {
+  margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line);
+}
+details.example .hint { color: var(--sub); font-size: 13px; margin-top: 6px; font-weight: 400; }
+
+.back { display: inline-block; margin-bottom: 18px; font-size: 14px; color: var(--sub); }
+.back:hover { color: var(--accent); }
+
+.footer { text-align: center; color: var(--sub); font-size: 13px; padding: 30px 0 40px; }
+
+.katex { font-size: 1.05em; }
+.katex-display { margin: .6em 0; overflow-x: auto; overflow-y: hidden; }
+
+@media (max-width: 560px) {
+  .container { padding: 28px 16px 60px; }
+  .card { padding: 20px 18px; }
+  h1 { font-size: 24px; }
+  .topbar { padding: 12px 16px; gap: 12px; }
+}
+
+/* ---------- 문제 풀기 ---------- */
+.practice-btn {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 16px;
+  padding: 10px 18px; border: 1px solid var(--accent); border-radius: 999px;
+  background: var(--accent); color: #fff; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer;
+}
+.practice-btn:hover { filter: brightness(1.08); }
+.practice-btn.ghost { background: #fff; color: var(--accent); }
+.practice { margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--line); }
+.practice[hidden] { display: none; }
+.levels { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 4px; }
+.levels .lv-label { font-size: 14px; color: var(--sub); margin-right: 4px; }
+.chip {
+  padding: 7px 16px; border: 1px solid var(--line); border-radius: 999px; background: #fff;
+  font: inherit; font-size: 14px; cursor: pointer; color: var(--text);
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.progress { font-size: 13px; color: var(--sub); margin: 10px 0 4px; }
+.prob { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-top: 12px; }
+.prob .pq { display: flex; gap: 10px; }
+.prob .pn { flex: none; color: var(--accent); font-weight: 700; min-width: 26px; }
+.prob .pt { flex: 1; min-width: 0; overflow-x: auto; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.tool {
+  padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+  font: inherit; font-size: 13px; cursor: pointer; color: var(--text);
+}
+.tool:hover { border-color: var(--accent); }
+.tool.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tool.solbtn { margin-left: auto; color: var(--accent); border-color: var(--accent); }
+.work {
+  position: relative; margin-top: 8px; height: 160px; border: 1px dashed #cbd5e1; border-radius: 10px;
+  background: repeating-linear-gradient(transparent, transparent 31px, #eef2f7 32px);
+  overflow: hidden;
+}
+.work canvas.ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; touch-action: auto; }
+.work.pen canvas.ink { pointer-events: auto; touch-action: none; cursor: crosshair; }
+.work .ph { position: absolute; left: 12px; top: 8px; font-size: 12px; color: #a0aec0; pointer-events: none; }
+.sol { margin-top: 12px; padding: 12px 16px; background: var(--accent-soft); border-radius: 10px; }
+.sol[hidden] { display: none; }
+.sol p { margin: 4px 0; }
+.more-row { margin-top: 16px; text-align: center; }
+.done-msg { margin-top: 16px; padding: 14px; text-align: center; background: var(--tip); border-radius: 10px; color: var(--text); }
+.done-msg button { margin-top: 8px; }
+
+/* 시험지 */
+a.practice-btn { text-decoration: none; }
+a.chip { text-decoration: none; display: inline-block; }
+.paper { background: #fff; border: 1px solid #d9dde3; border-radius: 6px; padding: 32px 36px 28px; box-shadow: 0 2px 10px rgba(20,30,50,.06); }
+.paper-head { text-align: center; border-bottom: 2px solid var(--text); padding-bottom: 14px; margin-bottom: 8px; }
+.paper-title { font-size: 22px; font-weight: 800; }
+.paper-sub { color: var(--sub); font-size: 14px; margin-top: 2px; }
+.paper-meta { display: flex; justify-content: space-between; margin-top: 14px; font-size: 14px; color: var(--sub); }
+.paper .prob { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 22px 0 18px; margin-top: 0; }
+.paper .prob:last-of-type { border-bottom: 0; }
+.paper .prob .pn { font-size: 18px; }
+.paper .prob .pt { font-size: 16.5px; }
+@media (max-width: 560px) { .paper { padding: 20px 14px; } }
+
+/* 개념 설명 */
+.lead-line { font-size: 17px; font-weight: 600; background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 0 10px 10px 0; margin: 14px 0; }
+.def, .why, .warn { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin: 16px 0; background: #fff; }
+.def { border-left: 4px solid var(--accent); }
+.why { background: #f7f9fc; }
+.warn { background: #fff5f5; border-color: #f5c2c2; }
+.def .label, .why .label, .warn .label, .ex .label { display: block; font-weight: 700; margin-bottom: 4px; }
+.def .label { color: var(--accent); } .why .label { color: #4a5568; } .warn .label { color: #c0392b; }
+.def p, .why p, .warn p, .exa p, .exq { margin: 4px 0 6px; }
+.warn ul, .def ul, .why ul { margin: 4px 0; padding-left: 20px; }
+.ex { border: 1px solid #cfd8f6; border-radius: 12px; margin: 14px 0; padding: 14px 18px; background: #fbfcff; }
+.ex .label { color: var(--accent); }
+.exq { font-weight: 600; }
+.exa { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cfd8f6; }
+.card h3 { font-size: 17px; margin: 22px 0 6px; }
+.card table { border-collapse: collapse; margin: 10px 0; }
+.card th, .card td { border: 1px solid var(--line); padding: 6px 12px; text-align: center; }
+
+/* 아주 쉬운 설명 (초등학생 눈높이) */
+.easy { background: linear-gradient(180deg, #fffdf2 0%, #fff8e1 100%); border: 2px solid #ffd966; border-radius: 16px; padding: 16px 18px 12px; margin: 14px 0 18px; font-size: 17px; line-height: 1.85; }
+.easy-badge { display: inline-block; background: #ffb300; color: #fff; font-weight: 800; border-radius: 999px; padding: 3px 14px; margin: 0 0 8px; font-size: 14px; }
+.easy-one { font-size: 19px; font-weight: 800; margin: 6px 0 12px; }
+.easy-box { background: #fff; border-radius: 12px; border: 1px solid #f1e3b0; padding: 10px 14px; margin: 10px 0; }
+.easy-box > strong, .easy-step > strong { display: block; margin-bottom: 4px; }
+.easy-box p, .easy-step p { margin: 4px 0; }
+.easy-box ul, .easy-box ol, .easy-step ol { margin: 4px 0; padding-left: 22px; }
+.easy-box.remember { background: #e8f5e9; border-color: #b7dfb9; }
+.easy-box.oops { background: #fff1f0; border-color: #f5c2c0; }
+.easy-box.words { background: #eef4ff; border-color: #c9d9f7; }
+.easy-step { background: #fff; border-radius: 12px; border: 1px dashed #e6c76a; padding: 10px 14px; margin: 10px 0; }
+.easy-step li { margin: 6px 0; }
+.easy-q { background: #fff; border: 1px solid #f1e3b0; border-radius: 12px; margin: 8px 0; padding: 8px 14px; }
+.easy-q summary { cursor: pointer; font-weight: 700; }
+.easy-q .easy-a { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #f1e3b0; }
+details.more { border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px 10px; margin: 10px 0; background: #fff; }
+details.more > summary { cursor: pointer; font-weight: 700; padding: 8px 0; color: var(--accent); }
+.easy .katex { font-size: 1.1em; }
+details.easy-toggle { margin: 16px 0 12px; }
+details.easy-toggle > summary { display: inline-block; cursor: pointer; list-style: none; background: #ffb300; color: #fff; font-weight: 800; font-size: 16px; padding: 10px 20px; border-radius: 999px; box-shadow: 0 2px 6px rgba(255,179,0,.4); user-select: none; }
+details.easy-toggle > summary::-webkit-details-marker { display: none; }
+details.easy-toggle[open] > summary { background: #8d6e00; box-shadow: none; }
+details.easy-toggle[open] > summary::after { content: ' (접기)'; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand">쉬운 수학 학습</a>
+    <nav id="crumbs" class="crumbs" aria-label="현재 위치"></nav>
+  </header>
+  <main id="app" class="container"></main>
+  <footer class="footer">개념은 쉽게, 계산은 빠르게.</footer>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+/* 문제 생성기 공통 도구 */
+window.GEN = window.GEN || {};
+window.H = (function () {
+  const r = String.raw;
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const nz = (a, b) => { let v; do { v = R(a, b); } while (v === 0); return v; };
+  const abs = Math.abs;
+  const gcd = (a, b) => { a = abs(a); b = abs(b); while (b) { const t = a % b; a = b; b = t; } return a; };
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const distinct = (lo, hi, n, excl0) => {
+    const pool = [];
+    for (let v = lo; v <= hi; v++) { if (excl0 && v === 0) continue; pool.push(v); }
+    return shuffle(pool).slice(0, n);
+  };
+
+  /* 분수 */
+  const F = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) || 1; return { n: n / g, d: d / g }; };
+  const fadd = (a, b) => F(a.n * b.d + b.n * a.d, a.d * b.d);
+  const fsub = (a, b) => F(a.n * b.d - b.n * a.d, a.d * b.d);
+  const fmul = (a, b) => F(a.n * b.n, a.d * b.d);
+  const fdiv = (a, b) => F(a.n * b.d, a.d * b.n);
+  const ftex = f => f.d === 1 ? `${f.n}` : (f.n < 0 ? `-\\frac{${-f.n}}{${f.d}}` : `\\frac{${f.n}}{${f.d}}`);
+
+  /* 식 만들기 */
+  const expr = list => {
+    let s = '';
+    for (const [c, m] of list) {
+      if (c === 0) continue;
+      const sg = c < 0 ? '-' : (s ? '+' : '');
+      const a = abs(c);
+      s += sg + ((a === 1 && m) ? '' : a) + m;
+    }
+    return s || '0';
+  };
+  const pw = (v, p) => p === 0 ? '' : p === 1 ? v : `${v}^{${p}}`;
+  const poly = (c, v = 'x') => expr(c.map((a, i) => [a, pw(v, c.length - 1 - i)]));
+  const lin = (a, b, v = 'x') => poly([a, b], v);
+  const par = n => n < 0 ? `(${n})` : `${n}`;
+  const sg = n => n < 0 ? `-${-n}` : `+${n}`;
+  const cat = (a, b) => b === '0' ? a : (b[0] === '-' ? a + b : a + '+' + b);
+  const fac = (v, rt) => rt === 0 ? v : rt > 0 ? `(${v}-${rt})` : `(${v}+${-rt})`;
+  const facs = (roots, v = 'x') => {
+    const m = {};
+    roots.forEach(x => m[x] = (m[x] || 0) + 1);
+    return Object.keys(m).map(Number).sort((a, b) => a - b)
+      .map(x => fac(v, x) + (m[x] > 1 ? `^{${m[x]}}` : '')).join('');
+  };
+  const pmul = (a, b) => { const o = Array(a.length + b.length - 1).fill(0); a.forEach((x, i) => b.forEach((y, j) => o[i + j] += x * y)); return o; };
+  const fromRoots = rs => rs.reduce((p, x) => pmul(p, [1, -x]), [1]);
+  const ev = (c, x) => c.reduce((s, a) => s * x + a, 0);
+  const evF = (c, x) => c.reduce((s, a) => fadd(fmul(s, x), F(a)), F(0));
+  const synth = (c, k) => { const o = [c[0]]; for (let i = 1; i < c.length; i++) o.push(c[i] + k * o[i - 1]); return o; };
+  const subst = (c, k) => {
+    const n = c.length - 1; let s = '';
+    c.forEach((a, i) => {
+      const p = n - i; if (a === 0) return;
+      const sign = a < 0 ? '-' : (s ? '+' : '');
+      const m = abs(a); const kk = k < 0 ? `(${k})` : `${k}`;
+      let body;
+      if (p === 0) body = `${m}`;
+      else { const q = p === 1 ? kk : `${kk}^{${p}}`; body = (m === 1 ? '' : `${m}\\cdot `) + q; }
+      s += sign + body;
+    });
+    return s;
+  };
+
+  /* 제곱근 */
+  const sq = n => { let k = 1; for (let i = 2; i * i <= n; i++) { while (n % (i * i) === 0) { n /= i * i; k *= i; } } return { k, m: n }; };
+  const isSq = n => n >= 0 && Number.isInteger(Math.sqrt(n));
+  const sqT = n => { const { k, m } = sq(n); return m === 1 ? `${k}` : k === 1 ? `\\sqrt{${m}}` : `${k}\\sqrt{${m}}`; };
+
+  /* 정답·풀이 */
+  const sol = (steps, ans, raw) => steps.map(s => `<p>${s}</p>`).join('') + `<p><strong>답: ${raw ? ans : '$' + ans + '$'}</strong></p>`;
+
+  /* 복소수 */
+  const cx = (a, b) => expr([[a, ''], [b, 'i']]);
+  const cxF = (re, im) => {
+    let s = '';
+    if (re.n !== 0) s += ftex(re);
+    if (im.n !== 0) {
+      const neg = im.n < 0; const a = F(abs(im.n), im.d);
+      const c = (a.n === 1 && a.d === 1) ? '' : ftex(a);
+      s += (neg ? '-' : (s ? '+' : '')) + c + 'i';
+    }
+    return s || '0';
+  };
+
+  /* 이차방정식 풀이 (a>0) */
+  const quadSol = (a, b, c) => {
+    const D = b * b - 4 * a * c;
+    if (D === 0) return { D, t: `x=${ftex(F(-b, 2 * a))}` };
+    if (D > 0 && isSq(D)) {
+      const s = Math.sqrt(D);
+      return { D, t: `x=${ftex(F(-b - s, 2 * a))}\\text{ 또는 }x=${ftex(F(-b + s, 2 * a))}` };
+    }
+    const { k, m } = sq(abs(D));
+    const g = gcd(gcd(b, k), 2 * a);
+    const bb = -b / g, kk = k / g, dd = 2 * a / g;
+    let rad;
+    if (D > 0) rad = kk === 1 ? `\\sqrt{${m}}` : `${kk}\\sqrt{${m}}`;
+    else if (m === 1) rad = kk === 1 ? 'i' : `${kk}i`;
+    else rad = (kk === 1 ? '' : `${kk}`) + `\\sqrt{${m}}\\,i`;
+    const numer = (bb === 0 ? '' : `${bb}`) + `\\pm ${rad}`;
+    return { D, t: dd === 1 ? `x=${numer}` : `x=\\frac{${numer}}{${dd}}` };
+  };
+
+  /* 행렬 */
+  const mat = M => `\\begin{pmatrix}${M.map(row => row.join('&')).join('\\\\')}\\end{pmatrix}`;
+  const mmul = (A, B) => A.map(row => B[0].map((_, j) => row.reduce((s, x, k) => s + x * B[k][j], 0)));
+  const madd = (A, B, s = 1) => A.map((row, i) => row.map((x, j) => x + s * B[i][j]));
+  const mscl = (A, k) => A.map(row => row.map(x => x * k));
+  const rndM = (n, m, lo, hi) => Array.from({ length: n }, () => Array.from({ length: m }, () => R(lo, hi)));
+
+  /* 집합 */
+  const setT = a => a.length ? `\\{${a.join(', ')}\\}` : `\\varnothing`;
+  const subset = (U, k) => shuffle(U).slice(0, k).sort((a, b) => a - b);
+
+  /* 경우의 수 */
+  const fact = n => n <= 1 ? 1 : n * fact(n - 1);
+  const P = (n, k) => { let s = 1; for (let i = 0; i < k; i++) s *= n - i; return s; };
+  const C = (n, k) => { if (k < 0 || k > n) return 0; k = Math.min(k, n - k); let s = 1; for (let i = 1; i <= k; i++) s = s * (n - k + i) / i; return Math.round(s); };
+
+  /* y = mx + b (분수 계수) */
+  const lineY = (m, b) => {
+    let s = 'y='; let first = true;
+    if (m.n !== 0) {
+      const a = F(abs(m.n), m.d);
+      s += (m.n < 0 ? '-' : '') + ((a.n === 1 && a.d === 1) ? '' : ftex(a)) + 'x'; first = false;
+    }
+    if (b.n !== 0) {
+      const a = F(abs(b.n), b.d);
+      s += (b.n < 0 ? '-' : (first ? '' : '+')) + ftex(a); first = false;
+    }
+    if (first) s += '0';
+    return s;
+  };
+
+  /* 수식($...$) 안의 < > 가 HTML 태그로 해석되지 않도록 \lt \gt 로 바꿈 */
+  const fixMath = html => html.replace(/\$\$[\s\S]+?\$\$|\$[^$]+\$/g, m => m.replace(/</g, '\\lt ').replace(/>/g, '\\gt '));
+
+  return { fixMath, r, R, pick, nz, abs, gcd, shuffle, distinct, F, fadd, fsub, fmul, fdiv, ftex, expr, pw, poly, lin, par, sg, cat, fac, facs, pmul, fromRoots, ev, evF, synth, subst, sq, isSq, sqT, sol, cx, cxF, quadSol, mat, mmul, madd, mscl, rndM, setT, subset, fact, P, C, lineY };
+})();
+
+/* 개념·난이도별 문제 묶음 만들기 (서로 다른 문제만, 유형을 고르게 섞음) */
+window.makePool = function (unitId, si, level, n) {
+  const H = window.H;
+  const fns = (window.GEN[unitId] && window.GEN[unitId][si] && window.GEN[unitId][si][level]) || [];
+  const out = [], seen = new Set();
+  let queue = [], tries = 0;
+  while (fns.length && out.length < n && tries < 800) {
+    tries++;
+    if (!queue.length) queue = H.shuffle(fns.map((_, i) => i));
+    let p;
+    try { p = fns[queue.pop()](); } catch (e) { continue; }
+    if (!p || seen.has(p.q)) continue;
+    seen.add(p.q);
+    out.push({ q: H.fixMath(p.q), a: H.fixMath(p.a) });
+  }
+  return out;
+};
+
+  
+
+</script>
+<script>
+/* 쉬운 수학 학습 - 해시 라우팅 + 문제 풀기 (전체를 IIFE로 감싸 전역 충돌 방지) */
+(function () {
+  const H = window.H;
+  const fix = html => H.fixMath(html || '');
+
+  const SUBJECTS = [
+    { id: 'math', name: '수학', desc: '개념과 계산 TIP', ready: true },
+    { id: 'korean', name: '국어', desc: '', ready: false },
+    { id: 'english', name: '영어', desc: '', ready: false },
+    { id: 'science', name: '과학', desc: '', ready: false },
+  ];
+  const MATH_GRADES = [
+    { group: '초등학교', items: ['초1', '초2', '초3', '초4', '초5', '초6'].map((n, i) => ({ id: 'e' + (i + 1), name: n })) },
+    { group: '중학교', items: ['중1', '중2', '중3'].map((n, i) => ({ id: 'm' + (i + 1), name: n })) },
+    { group: '고등학교', items: ['고1', '고2', '고3'].map((n, i) => ({ id: 'h' + (i + 1), name: n })) },
+  ];
+  const LEVELS = ['기초', '응용', '심화'];
+  const easyOf = (uid, i) => (window.EASY && window.EASY[uid] && window.EASY[uid][i]) || '';
+  const TOTAL = 20, STEP = 5;
+
+  /* 학년별 데이터 파일(data/<id>.js)은 해당 학년을 열 때 한 번만 불러옵니다 */
+  const GRADE_VAR = { m1: 'MATH_MIDDLE1', m2: 'MATH_MIDDLE2', m3: 'MATH_MIDDLE3', h1: 'MATH_HIGH1', h2: 'MATH_HIGH2', h3: 'MATH_HIGH3' };
+  const gradeLoads = {};
+  function loadGrade(id) {
+    if (window[GRADE_VAR[id]]) return Promise.resolve();
+    if (!gradeLoads[id]) {
+      gradeLoads[id] = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'data/' + id + '.js';
+        sc.onload = () => resolve();
+        sc.onerror = () => { delete gradeLoads[id]; reject(new Error('load')); };
+        document.head.appendChild(sc);
+      });
+    }
+    return gradeLoads[id];
+  }
+  function readyGrades() {
+    const g = {};
+    Object.keys(GRADE_VAR).forEach(id => { if (window[GRADE_VAR[id]]) g[id] = window[GRADE_VAR[id]]; });
+    return g;
+  }
+  const isReady = id => !!GRADE_VAR[id];
+
+  const app = document.getElementById('app');
+  const crumbs = document.getElementById('crumbs');
+
+  function setCrumbs(list) {
+    crumbs.innerHTML = list.map((c, i) => {
+      const sep = i > 0 ? '<span class="sep">/</span>' : '';
+      return sep + (c.href ? `<a href="${c.href}">${c.label}</a>` : `<span>${c.label}</span>`);
+    }).join('');
+  }
+
+  function typeset(root) {
+    if (window.renderMathInElement) {
+      window.renderMathInElement(root || app, {
+        delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+        throwOnError: false,
+      });
+    }
+  }
+
+  /* ---------- 화면 ---------- */
+  function viewSubjects() {
+    setCrumbs([]);
+    app.innerHTML = `
+      <h1>무엇을 공부할까요?</h1>
+      <p class="lead">과목을 선택하세요.</p>
+      <div class="grid">
+        ${SUBJECTS.map(s => s.ready
+          ? `<a class="choice" href="#/${s.id}"><div class="name">${s.name}</div><div class="meta">${s.desc}</div></a>`
+          : `<div class="choice disabled"><div class="name">${s.name}</div><span class="badge">준비 중</span></div>`).join('')}
+      </div>`;
+  }
+
+  function viewGrades() {
+    setCrumbs([{ label: '과목', href: '#/' }, { label: '수학' }]);
+    app.innerHTML = `
+      <h1>수학</h1>
+      <p class="lead">학년을 선택하세요.</p>
+      ${MATH_GRADES.map(g => `
+        <div class="group-title">${g.group}</div>
+        <div class="grid">
+          ${g.items.map(it => isReady(it.id)
+            ? `<a class="choice" href="#/math/${it.id}"><div class="name">${it.name}</div></a>`
+            : `<div class="choice disabled"><div class="name">${it.name}</div><span class="badge">준비 중</span></div>`).join('')}
+        </div>`).join('')}`;
+  }
+
+  function viewUnits(gradeId) {
+    const data = readyGrades()[gradeId];
+    if (!data) return go('#/math');
+    setCrumbs([{ label: '과목', href: '#/' }, { label: '수학', href: '#/math' }, { label: data.gradeName }]);
+    const parts = [...new Set(data.units.map(u => u.part))];
+    app.innerHTML = `
+      <h1>${data.gradeName} 수학</h1>
+      <p class="lead">공부할 단원을 선택하세요.</p>
+      ${parts.map(p => `
+        <div class="group-title">${p}</div>
+        <div class="grid wide">
+          ${data.units.filter(u => u.part === p).map(u => `
+            <a class="choice" href="#/math/${gradeId}/${u.id}">
+              <div class="unit-num">${u.no}단원</div>
+              <div class="name">${u.title}</div>
+              <div class="meta">${u.summary}</div>
+            </a>`).join('')}
+        </div>`).join('')}`;
+  }
+
+  function viewUnit(gradeId, unitId) {
+    const data = readyGrades()[gradeId];
+    const unit = data && data.units.find(u => u.id === unitId);
+    if (!unit) return go('#/math');
+    setCrumbs([
+      { label: '과목', href: '#/' }, { label: '수학', href: '#/math' },
+      { label: data.gradeName, href: `#/math/${gradeId}` }, { label: unit.title },
+    ]);
+    const toc = unit.sections.map((s, i) => `<li><a href="#" data-jump="s${i}">${s.title}</a></li>`).join('');
+    const hasGen = i => !!(window.GEN[unit.id] && window.GEN[unit.id][i]);
+
+    app.innerHTML = fix(`
+      <a class="back" href="#/math/${gradeId}">← 단원 목록</a>
+      <div class="unit-head">
+        <div class="part">${unit.part} · ${unit.no}단원</div>
+        <h1>${unit.title}</h1>
+        <p class="lead">${unit.summary}</p>
+      </div>
+      <ul class="toc">${toc}<li><a href="#" data-jump="ex">예제</a></li></ul>
+      ${unit.sections.map((s, i) => `
+        <section class="card" id="s${i}" data-si="${i}">
+          <h2>${s.title}</h2>
+          ${s.body}${s.tip ? `<div class="tip"><strong class="label">TIP</strong>${s.tip}</div>` : ''}
+          ${easyOf(unit.id, i) ? `<details class="easy-toggle"><summary>🧒 쉽게 이해하기 (초등학생도 OK)</summary>${easyOf(unit.id, i)}</details>` : ''}
+          ${hasGen(i) ? `<a class="practice-btn" href="#/math/${gradeId}/${unit.id}/practice/${i}/0">✏️ 문제 풀기</a>` : ''}
+        </section>`).join('')}
+      <div class="section-label" id="ex">예제로 확인하기</div>
+      ${unit.examples.map(e => `
+        <details class="example">
+          <summary>${e.q}<div class="hint">직접 풀어 본 뒤 눌러서 풀이를 확인하세요.</div></summary>
+          <div class="answer">${e.a}</div>
+        </details>`).join('')}
+    `);
+
+    app.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click', ev => {
+      ev.preventDefault();
+      document.getElementById(a.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+  }
+
+  /* ---------- 시험지 ---------- */
+  function viewPractice(gradeId, unitId, si, level) {
+    const data = readyGrades()[gradeId];
+    const unit = data && data.units.find(u => u.id === unitId);
+    const sec = unit && unit.sections[si];
+    if (!sec || !(window.GEN[unitId] && window.GEN[unitId][si])) return go('#/math');
+    level = Math.min(2, Math.max(0, level | 0));
+    setCrumbs([
+      { label: '과목', href: '#/' }, { label: '수학', href: '#/math' },
+      { label: data.gradeName, href: `#/math/${gradeId}` },
+      { label: unit.title, href: `#/math/${gradeId}/${unitId}` }, { label: '문제 풀기' },
+    ]);
+    const pool = window.makePool(unitId, si, level + 1, TOTAL);
+    const base = `#/math/${gradeId}/${unitId}/practice/${si}`;
+    app.innerHTML = fix(`
+      <a class="back" href="#/math/${gradeId}/${unitId}">← 개념으로 돌아가기</a>
+      <div class="levels" style="margin-bottom:14px"><span class="lv-label">난이도</span>
+        ${LEVELS.map((l, i) => `<a class="chip${i === level ? ' on' : ''}" href="${base}/${i}">${l}</a>`).join('')}
+      </div>
+      <article class="paper">
+        <header class="paper-head">
+          <div class="paper-title">${unit.title}</div>
+          <div class="paper-sub">${sec.title} · ${LEVELS[level]}</div>
+          <div class="paper-meta"><span>이름 ________</span><span>점수 ____ / ${pool.length}</span></div>
+        </header>
+        <div class="list"></div>
+      </article>`);
+    const list = app.querySelector('.list');
+    let shown = 0;
+
+    function showMore() {
+      list.querySelectorAll('.more-row, .done-msg').forEach(n => n.remove());
+      const to = Math.min(shown + STEP, pool.length);
+      const frag = document.createDocumentFragment();
+      for (let i = shown; i < to; i++) frag.appendChild(makeProblem(pool[i], i + 1));
+      list.appendChild(frag);
+      shown = to;
+      const row = document.createElement('div');
+      if (shown < pool.length) {
+        row.className = 'more-row';
+        row.innerHTML = `<button type="button" class="practice-btn">더 풀기 (${shown} / ${pool.length})</button>`;
+        row.querySelector('button').addEventListener('click', showMore);
+      } else {
+        row.className = 'done-msg';
+        row.innerHTML = `🎉 ${LEVELS[level]} ${pool.length}문제를 모두 풀었어요!<br><a class="practice-btn ghost" href="${base}/${level}" onclick="setTimeout(function(){window.dispatchEvent(new HashChangeEvent('hashchange'))},0)">새 문제로 다시 풀기</a>`;
+      }
+      list.appendChild(row);
+      typeset(list);
+    }
+    showMore();
+  }
+
+  function makeProblem(p, n) {
+    const el = document.createElement('div');
+    el.className = 'prob';
+    el.innerHTML = `
+      <div class="pq"><div class="pn">${n}.</div><div class="pt">${p.q}</div></div>
+      <div class="tools">
+        <button type="button" class="tool" data-t="pen">✏️ 연필</button>
+        <button type="button" class="tool" data-t="eraser">🧽 지우개</button>
+        <button type="button" class="tool" data-t="clear">전체 지우기</button>
+        <button type="button" class="tool" data-t="grow">＋ 공간</button>
+        <button type="button" class="tool solbtn" data-t="sol">정답·풀이 보기</button>
+      </div>
+      <div class="work"><span class="ph">여기에 풀이를 적어 보세요 (연필 버튼을 누르세요)</span><canvas class="ink"></canvas></div>
+      <div class="sol" hidden>${p.a}</div>`;
+    const work = el.querySelector('.work');
+    const cv = el.querySelector('canvas');
+    const ph = el.querySelector('.ph');
+    const sol = el.querySelector('.sol');
+    const ink = makeInk(cv, work);
+    let mode = null; // 'pen' | 'eraser' | null
+
+    function setMode(m) {
+      mode = m;
+      work.classList.toggle('pen', !!m);
+      el.querySelector('[data-t="pen"]').classList.toggle('on', m === 'pen');
+      el.querySelector('[data-t="eraser"]').classList.toggle('on', m === 'eraser');
+      ink.setEraser(m === 'eraser');
+    }
+    el.querySelector('.tools').addEventListener('click', ev => {
+      const b = ev.target.closest('.tool');
+      if (!b) return;
+      const t = b.dataset.t;
+      if (t === 'pen') setMode(mode === 'pen' ? null : 'pen');
+      else if (t === 'eraser') setMode(mode === 'eraser' ? null : 'eraser');
+      else if (t === 'clear') { ink.clear(); ph.style.display = ''; }
+      else if (t === 'grow') { work.style.height = (work.offsetHeight + 120) + 'px'; }
+      else if (t === 'sol') {
+        sol.hidden = !sol.hidden;
+        b.textContent = sol.hidden ? '정답·풀이 보기' : '정답·풀이 숨기기';
+        if (!sol.hidden) typeset(sol);
+      }
+    });
+    cv.addEventListener('pointerdown', () => { ph.style.display = 'none'; });
+    return el;
+  }
+
+  /* 캔버스 필기: 포인터 이벤트, 크기 변화 시 그림 유지 */
+  function makeInk(cv, wrap) {
+    const ctx = cv.getContext('2d');
+    let eraser = false, drawing = false, last = null, w = 0, h = 0, dpr = 1;
+
+    function resize() {
+      const rw = wrap.clientWidth, rh = wrap.clientHeight;
+      if (!rw || !rh || (rw === w && rh === h)) return;
+      const keep = document.createElement('canvas');
+      keep.width = cv.width; keep.height = cv.height;
+      if (cv.width) keep.getContext('2d').drawImage(cv, 0, 0);
+      dpr = window.devicePixelRatio || 1;
+      w = rw; h = rh;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (keep.width) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(keep, 0, 0); ctx.restore(); }
+    }
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(wrap);
+    window.addEventListener('resize', resize);
+    setTimeout(resize, 0);
+
+    const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function style() {
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.globalCompositeOperation = eraser ? 'destination-out' : 'source-over';
+      ctx.strokeStyle = '#1e3a8a';
+      ctx.lineWidth = eraser ? 22 : 2.2;
+    }
+    cv.addEventListener('pointerdown', e => {
+      resize();
+      drawing = true; last = pos(e);
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      style(); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(last.x + .01, last.y + .01); ctx.stroke();
+      e.preventDefault();
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!drawing) return;
+      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      style();
+      for (const ev of (evs.length ? evs : [e])) {
+        const p = pos(ev);
+        ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+        last = p;
+      }
+      e.preventDefault();
+    });
+    const end = () => { drawing = false; last = null; };
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
+    cv.addEventListener('pointerleave', end);
+
+    return {
+      setEraser(v) { eraser = v; },
+      clear() { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); },
+    };
+  }
+
+  /* ---------- 라우터 ---------- */
+  function go(hash) { location.hash = hash; }
+
+  function route() {
+    const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+    const gid = parts[0] === 'math' ? parts[1] : null;
+    if (gid && isReady(gid) && !window[GRADE_VAR[gid]]) {
+      const token = location.hash;
+      setCrumbs([{ label: '과목', href: '#/' }, { label: '수학', href: '#/math' }]);
+      app.innerHTML = '<p class="lead">학습 자료를 불러오는 중이에요…</p>';
+      loadGrade(gid).then(() => { if (location.hash === token) route(); })
+        .catch(() => { app.innerHTML = '<p class="lead">자료를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>'; });
+      return;
+    }
+    if (parts.length === 0) viewSubjects();
+    else if (parts[0] === 'math' && parts.length === 1) viewGrades();
+    else if (parts[0] === 'math' && parts.length === 2) viewUnits(parts[1]);
+    else if (parts[0] === 'math' && parts[3] === 'practice') viewPractice(parts[1], parts[2], +parts[4], +parts[5] || 0);
+    else if (parts[0] === 'math' && parts.length >= 3) viewUnit(parts[1], parts[2]);
+    else viewSubjects();
+    window.scrollTo(0, 0);
+    typeset();
+  }
+
+  window.addEventListener('hashchange', route);
+  window.addEventListener('load', route);
+  document.addEventListener('DOMContentLoaded', () => setTimeout(() => typeset(), 300));
+})();
+
+  
+
+</script>
+</body></html>
