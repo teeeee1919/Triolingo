@@ -458,34 +458,52 @@ window.makePool = function (unitId, si, level, n) {
   const MATH_GRADES = [
     { group: '초등학교', items: ['초1', '초2', '초3', '초4', '초5', '초6'].map((n, i) => ({ id: 'e' + (i + 1), name: n })) },
     { group: '중학교', items: ['중1', '중2', '중3'].map((n, i) => ({ id: 'm' + (i + 1), name: n })) },
-    { group: '고등학교', items: ['고1', '고2', '고3'].map((n, i) => ({ id: 'h' + (i + 1), name: n })) },
+    { group: '고등학교', items: [
+      { id: 'cm', name: '공통수학' }, { id: 'alg', name: '대수' }, { id: 'cal1', name: '미적분 Ⅰ' },
+      { id: 'cal2', name: '미적분 Ⅱ' }, { id: 'prob', name: '확률과 통계' }, { id: 'geo', name: '기하' },
+    ] },
   ];
   const LEVELS = ['기초', '응용', '심화'];
   const easyOf = (uid, i) => (window.EASY && window.EASY[uid] && window.EASY[uid][i]) || '';
   const TOTAL = 20, STEP = 5;
 
   /* 학년별 데이터 파일(data/<id>.js)은 해당 학년을 열 때 한 번만 불러옵니다 */
-  const GRADE_VAR = { m1: 'MATH_MIDDLE1', m2: 'MATH_MIDDLE2', m3: 'MATH_MIDDLE3', h1: 'MATH_HIGH1', h2: 'MATH_HIGH2', h3: 'MATH_HIGH3' };
+  /* 학년/과목 → 데이터 파일. 고등학교는 과목별로 나뉘고, 고2 파일(h2)은 대수·미적분Ⅰ 두 과목이 나눠 씁니다 */
+  const GRADE_FILE = { m1: 'm1', m2: 'm2', m3: 'm3', cm: 'h1', alg: 'h2', cal1: 'h2', prob: 'h3' };
+  const FILE_VAR = { m1: 'MATH_MIDDLE1', m2: 'MATH_MIDDLE2', m3: 'MATH_MIDDLE3', h1: 'MATH_HIGH1', h2: 'MATH_HIGH2', h3: 'MATH_HIGH3' };
+  const COURSE = {
+    cm: { title: '공통수학' }, alg: { title: '대수', part: '대수' },
+    cal1: { title: '미적분 Ⅰ', part: '미적분Ⅰ' }, prob: { title: '확률과 통계' },
+  };
+  const fileLoaded = id => !!window[FILE_VAR[GRADE_FILE[id]]];
   const gradeLoads = {};
   function loadGrade(id) {
-    if (window[GRADE_VAR[id]]) return Promise.resolve();
-    if (!gradeLoads[id]) {
-      gradeLoads[id] = new Promise((resolve, reject) => {
+    const f = GRADE_FILE[id];
+    if (fileLoaded(id)) return Promise.resolve();
+    if (!gradeLoads[f]) {
+      gradeLoads[f] = new Promise((resolve, reject) => {
         const sc = document.createElement('script');
-        sc.src = 'data/' + id + '.js';
+        sc.src = 'data/' + f + '.js';
         sc.onload = () => resolve();
-        sc.onerror = () => { delete gradeLoads[id]; reject(new Error('load')); };
+        sc.onerror = () => { delete gradeLoads[f]; reject(new Error('load')); };
         document.head.appendChild(sc);
       });
     }
-    return gradeLoads[id];
+    return gradeLoads[f];
   }
   function readyGrades() {
     const g = {};
-    Object.keys(GRADE_VAR).forEach(id => { if (window[GRADE_VAR[id]]) g[id] = window[GRADE_VAR[id]]; });
+    Object.keys(GRADE_FILE).forEach(id => {
+      const raw = window[FILE_VAR[GRADE_FILE[id]]];
+      if (!raw) return;
+      const c = COURSE[id];
+      if (!c) { g[id] = raw; return; }
+      const units = (c.part ? raw.units.filter(u => u.part === c.part) : raw.units).map((u, i) => Object.assign({}, u, { no: i + 1 }));
+      g[id] = { gradeName: c.title, title: c.title, units };
+    });
     return g;
   }
-  const isReady = id => !!GRADE_VAR[id];
+  const isReady = id => !!GRADE_FILE[id];
 
   const app = document.getElementById('app');
   const crumbs = document.getElementById('crumbs');
@@ -523,7 +541,7 @@ window.makePool = function (unitId, si, level, n) {
     setCrumbs([{ label: '과목', href: '#/' }, { label: '수학' }]);
     app.innerHTML = `
       <h1>수학</h1>
-      <p class="lead">학년을 선택하세요.</p>
+      <p class="lead">학년 · 과목을 선택하세요.</p>
       ${MATH_GRADES.map(g => `
         <div class="group-title">${g.group}</div>
         <div class="grid">
@@ -539,7 +557,7 @@ window.makePool = function (unitId, si, level, n) {
     setCrumbs([{ label: '과목', href: '#/' }, { label: '수학', href: '#/math' }, { label: data.gradeName }]);
     const parts = [...new Set(data.units.map(u => u.part))];
     app.innerHTML = `
-      <h1>${data.gradeName} 수학</h1>
+      <h1>${data.title || data.gradeName + ' 수학'}</h1>
       <p class="lead">공부할 단원을 선택하세요.</p>
       ${parts.map(p => `
         <div class="group-title">${p}</div>
@@ -754,7 +772,7 @@ window.makePool = function (unitId, si, level, n) {
   function route() {
     const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
     const gid = parts[0] === 'math' ? parts[1] : null;
-    if (gid && isReady(gid) && !window[GRADE_VAR[gid]]) {
+    if (gid && isReady(gid) && !fileLoaded(gid)) {
       const token = location.hash;
       setCrumbs([{ label: '과목', href: '#/' }, { label: '수학', href: '#/math' }]);
       app.innerHTML = '<p class="lead">학습 자료를 불러오는 중이에요…</p>';
