@@ -295,6 +295,9 @@ details.easy-toggle[open] > summary::after { content: ' (접기)'; font-weight: 
 .ex-nav { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 16px 0 28px; }
 .ex-done { font-weight: 800; width: 100%; text-align: center; }
 @media (min-width: 820px) { .ex-cols { column-count: 2; } .ex-sheet { padding: 34px 38px 24px; } .ex-prob { min-height: 230px; } }
+.ex-view { width: 100%; }
+.ex-scaler { position: relative; }
+.ex-zv { min-width: 58px; padding-left: 8px; padding-right: 8px; }
 
 </style>
 </head>
@@ -657,7 +660,43 @@ window.makePool = function (unitId, si, level, n) {
     const pages = Math.ceil(pool.length / STEP);
     const base = `#/math/${gradeId}/${unitId}/practice/${si}`;
     const state = Array.from({ length: pages }, () => ({ ink: null, sol: false }));
-    let page = 0, mode = 'move', ink = null;
+    let page = 0, mode = 'move', ink = null, roSheet = null;
+    const zoom = { s: 1 };
+    const getScale = () => zoom.s;
+    const ZMIN = 1, ZMAX = 4;
+    function layoutZoom() {
+      const view = stage.querySelector('.ex-view'), scaler = stage.querySelector('.ex-scaler'), sheet = stage.querySelector('.ex-sheet');
+      if (!view || !scaler || !sheet) return;
+      const zv = bar.querySelector('.ex-zv'); if (zv) zv.textContent = Math.round(zoom.s * 100) + '%';
+      if (zoom.s === 1) {
+        scaler.style.width = scaler.style.height = sheet.style.width = sheet.style.transform = sheet.style.margin = '';
+        view.style.overflowX = ''; return;
+      }
+      const baseW = Math.min(880, view.clientWidth);
+      sheet.style.width = baseW + 'px'; sheet.style.margin = '0';
+      sheet.style.transformOrigin = '0 0'; sheet.style.transform = 'scale(' + zoom.s + ')';
+      scaler.style.width = baseW * zoom.s + 'px'; scaler.style.height = sheet.offsetHeight * zoom.s + 'px';
+      view.style.overflowX = 'auto';
+    }
+    /* 확대·축소: (cx, cy) = 화면 좌표의 기준점이 제자리에 머물도록 */
+    function setZoom(ns, cx, cy) {
+      ns = Math.min(ZMAX, Math.max(ZMIN, ns));
+      const view = stage.querySelector('.ex-view'); if (!view) return;
+      const old = zoom.s;
+      if (cx == null) { const r = view.getBoundingClientRect(); cx = r.left + r.width / 2; cy = Math.min(Math.max(r.top, 0) + 200, window.innerHeight / 2); }
+      const vr = view.getBoundingClientRect();
+      const px = (cx - vr.left + view.scrollLeft) / old, py = (cy - vr.top) / old;
+      zoom.s = ns; layoutZoom();
+      view.scrollLeft += px * (ns - old);
+      window.scrollBy(0, py * (ns - old));
+    }
+    /* 두 손가락: 이동(스크롤) + 확대·축소 */
+    const gestureHook = (dx, dy, ratio, cx, cy) => {
+      const view = stage.querySelector('.ex-view');
+      if (ratio !== 1) setZoom(zoom.s * ratio, cx, cy);
+      if (view) view.scrollLeft -= dx;
+      window.scrollBy(0, -dy);
+    };
 
     app.innerHTML = fix(`
       <a class="back" href="#/math/${gradeId}/${unitId}">← 개념으로 돌아가기</a>
@@ -669,6 +708,9 @@ window.makePool = function (unitId, si, level, n) {
         <button type="button" class="ex-tool" data-t="pen">✏️ 연필</button>
         <button type="button" class="ex-tool" data-t="eraser">🧽 지우개</button>
         <button type="button" class="ex-tool" data-t="clear">🗑 이 쪽 지우기</button>
+        <button type="button" class="ex-tool" data-t="zout" aria-label="축소">🔍−</button>
+        <button type="button" class="ex-tool ex-zv" data-t="zreset">100%</button>
+        <button type="button" class="ex-tool" data-t="zin" aria-label="확대">🔍＋</button>
         <button type="button" class="ex-tool ex-solbtn" data-t="sol">📖 정답·풀이</button>
       </div>
       <div class="ex-stage"></div>`);
@@ -687,7 +729,7 @@ window.makePool = function (unitId, si, level, n) {
       const from = page * STEP, items = pool.slice(from, from + STEP);
       const st = state[page];
       stage.innerHTML = fix(`
-        <article class="ex-sheet">
+        <div class="ex-view"><div class="ex-scaler"><article class="ex-sheet">
           <header class="ex-head">
             <div class="ex-top"><span>${data.title || data.gradeName + ' 수학'}</span><span class="ex-pg">${page + 1} / ${pages}쪽</span></div>
             <h2 class="ex-title">${unit.title}</h2>
@@ -706,7 +748,7 @@ window.makePool = function (unitId, si, level, n) {
           </div>
           <footer class="ex-foot">- ${page + 1} -</footer>
           <canvas class="ex-ink"></canvas>
-        </article>
+        </article></div></div>
         <div class="ex-nav">
           ${page > 0 ? '<button type="button" class="practice-btn ghost" data-nav="prev">‹ 이전 쪽</button>' : ''}
           ${page < pages - 1
@@ -714,7 +756,10 @@ window.makePool = function (unitId, si, level, n) {
             : `<div class="ex-done">🎉 ${LEVELS[level]} ${pool.length}문제를 모두 풀었어요!</div><a class="practice-btn ghost" href="${base}/${level}" data-again="1">새 문제로 다시 풀기</a>`}
         </div>`);
       const sheet = stage.querySelector('.ex-sheet'), cv = stage.querySelector('canvas.ex-ink');
-      ink = makeInk(cv, sheet);
+      ink = makeInk(cv, sheet, getScale, gestureHook);
+      if (roSheet) roSheet.disconnect();
+      if (window.ResizeObserver) { roSheet = new ResizeObserver(() => { if (zoom.s !== 1) layoutZoom(); }); roSheet.observe(sheet); }
+      layoutZoom();
       if (st.ink) ink.load(st.ink);
       ink.setEraser(mode === 'eraser');
       cv.classList.toggle('active', mode !== 'move');
@@ -729,6 +774,9 @@ window.makePool = function (unitId, si, level, n) {
       const b = ev.target.closest('.ex-tool'); if (!b) return;
       const t = b.dataset.t;
       if (t === 'move' || t === 'pen' || t === 'eraser') setMode(mode === t && t !== 'move' ? 'move' : t);
+      else if (t === 'zin') setZoom(zoom.s * 1.25);
+      else if (t === 'zout') setZoom(zoom.s / 1.25);
+      else if (t === 'zreset') setZoom(1);
       else if (t === 'clear') { if (ink) { ink.clear(); state[page].ink = null; } }
       else if (t === 'sol') {
         const st = state[page]; st.sol = !st.sol;
@@ -748,7 +796,8 @@ window.makePool = function (unitId, si, level, n) {
   }
 
   /* 캔버스 필기: 시험지 전체 위에 덮어서 어디에나 쓸 수 있음. 크기가 변해도 그림 유지 */
-  function makeInk(cv, wrap) {
+  function makeInk(cv, wrap, getScale, onGesture) {
+    getScale = getScale || (() => 1);
     const ctx = cv.getContext('2d');
     let eraser = false, drawing = false, last = null, w = 0, h = 0, dpr = window.devicePixelRatio || 1;
 
@@ -772,33 +821,71 @@ window.makePool = function (unitId, si, level, n) {
     window.addEventListener('resize', onWin);
     resize();
 
-    const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    const pos = e => { const r = cv.getBoundingClientRect(); const f = r.width ? cv.clientWidth / r.width : 1; return { x: (e.clientX - r.left) * f, y: (e.clientY - r.top) * f }; };
     function style() {
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.globalCompositeOperation = eraser ? 'destination-out' : 'source-over';
       ctx.strokeStyle = '#1e3a8a';
-      ctx.lineWidth = eraser ? 24 : 2.2;
+      const sc = getScale();
+      ctx.lineWidth = (eraser ? 24 : 2.2) / Math.max(1, Math.sqrt(sc));
     }
+    /* 손가락 1개 = 쓰기, 손가락 2개 = 이동·확대/축소 (마우스·스타일러스는 바로 쓰기) */
+    const touches = new Map();
+    let pending = null, timer = null, blocked = false, gest = null, drawId = null;
+    const segTo = p => { style(); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; };
+    const startStroke = p => { drawing = true; last = p; style(); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + .01, p.y + .01); ctx.stroke(); };
+    function flushPending() {
+      clearTimeout(timer); timer = null;
+      if (!pending) return;
+      const pts = pending.pts; pending = null;
+      startStroke(pts[0]); for (let k = 1; k < pts.length; k++) segTo(pts[k]);
+    }
+    const cen = () => { const v = [...touches.values()]; const a = v[0], b = v[1]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
     cv.addEventListener('pointerdown', e => {
       if (!cv.classList.contains('active')) return;
       resize();
-      drawing = true; last = pos(e);
-      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-      style(); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(last.x + .01, last.y + .01); ctx.stroke();
       e.preventDefault();
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      if (e.pointerType === 'touch') {
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (touches.size >= 2) {
+          pending = null; clearTimeout(timer); timer = null; drawing = false; last = null; blocked = true;
+          gest = cen(); return;
+        }
+        if (blocked) return;
+        pending = { id: e.pointerId, pts: [pos(e)] };
+        drawId = e.pointerId;
+        timer = setTimeout(flushPending, 70);
+        return;
+      }
+      drawId = e.pointerId;
+      startStroke(pos(e));
     });
     cv.addEventListener('pointermove', e => {
-      if (!drawing) return;
-      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-      style();
-      for (const ev of (evs.length ? evs : [e])) {
-        const p = pos(ev);
-        ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
-        last = p;
+      if (e.pointerType === 'touch') {
+        if (!touches.has(e.pointerId)) return;
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (touches.size >= 2 && gest) {
+          const c = cen();
+          if (onGesture) onGesture(c.x - gest.x, c.y - gest.y, c.d / gest.d, c.x, c.y);
+          gest = c; e.preventDefault(); return;
+        }
+        if (pending && pending.id === e.pointerId) { pending.pts.push(pos(e)); e.preventDefault(); return; }
       }
+      if (!drawing || e.pointerId !== drawId) return;
+      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      for (const ev of (evs.length ? evs : [e])) segTo(pos(ev));
       e.preventDefault();
     });
-    const end = () => { drawing = false; last = null; };
+    const end = e => {
+      if (e.pointerType === 'touch') {
+        if (pending && pending.id === e.pointerId) flushPending();
+        touches.delete(e.pointerId);
+        if (touches.size < 2) gest = null;
+        if (touches.size === 0) blocked = false;
+      }
+      if (e.pointerId === drawId) { drawing = false; last = null; }
+    };
     cv.addEventListener('pointerup', end);
     cv.addEventListener('pointercancel', end);
 
