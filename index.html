@@ -313,6 +313,24 @@ details.easy-toggle[open] > summary::after { content: ' (접기)'; font-weight: 
 .book-load { padding: 60px 0; text-align: center; color: #666; font-size: 14px; }
 .book-sentinel { height: 1px; }
 .book-top { display: block; margin: 12px auto 30px; }
+/* ===== 접히는 예시 ===== */
+details.ex-fold > summary { cursor: pointer; list-style: none; }
+details.ex-fold > summary::-webkit-details-marker { display: none; }
+details.ex-fold > summary .label::after { content: '  ▸ 눌러서 열기'; font-weight: 500; font-size: 12px; color: #64748b; }
+details.ex-fold[open] > summary .label::after { content: '  ▾ 접기'; }
+.ex-hint { color: #64748b; font-size: 13px; margin-top: 4px; }
+details.ex-fold[open] .ex-hint { display: none; }
+.ex-body { border-top: 1px dashed #cfd8f6; margin-top: 10px; padding-top: 6px; }
+/* ===== 교재 한 쪽씩 보기 ===== */
+.bk-bar { display: flex; align-items: center; gap: 10px; margin: 10px 0; position: sticky; top: 56px; z-index: 15; background: rgba(255,255,255,.96); padding: 8px; border: 1px solid #e2e8f0; border-radius: 14px; }
+.bk-bar2 { position: static; }
+.bk-btn { flex: 0 0 auto; width: 64px; height: 48px; font-size: 22px; border-radius: 12px; border: 1px solid #1e3a8a; background: #1e3a8a; color: #fff; cursor: pointer; }
+.bk-btn:active { opacity: .8; }
+.bk-mid { flex: 1; text-align: center; font-weight: 800; }
+.bk-in { width: 72px; font: inherit; font-weight: 800; text-align: center; padding: 8px; border: 1px solid #cbd5e1; border-radius: 10px; }
+.bk-view { background: #fff; border: 1px solid #d4d4d8; box-shadow: 0 4px 16px rgba(15,23,42,.12); min-height: 200px; }
+.bk-view img { display: block; width: 100%; height: auto; }
+.bk-msg { padding: 80px 16px; text-align: center; color: #666; font-size: 14px; }
 
 </style>
 </head>
@@ -673,55 +691,59 @@ window.makePool = function (unitId, si, level, n) {
     const b = ((window.BOOKS && window.BOOKS[gradeId]) || []).find(x => x.id === bookId);
     if (!data || !b) return go(`#/math/${gradeId}/books`);
     setCrumbs([{ label: '과목', href: '#/' }, { label: '수학', href: '#/math' }, { label: data.gradeName, href: `#/math/${gradeId}` }, { label: '교재 목록', href: `#/math/${gradeId}/books` }, { label: b.title }]);
-    const dir = b.dir || 'books/' + b.id, ext = b.ext || 'jpg', max = b.pages || 1000;
+    const dir = (b.dir || 'books/' + b.id).replace(/\/$/, ''), ext = b.ext || 'jpg';
+    const key = 'book:' + gradeId + ':' + b.id;
     app.innerHTML = `
       <a class="back" href="#/math/${gradeId}/books">← 교재 목록</a>
       <h1>${b.title}</h1>
-      <div class="book-pages"></div>
-      <p class="book-end lead" hidden></p>
-      <button type="button" class="practice-btn ghost book-top">↑ 맨 위로</button>`;
-    const box = app.querySelector('.book-pages'), end = app.querySelector('.book-end');
-    app.querySelector('.book-top').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
-    let n = 0, loading = false, done = false;
-    const sentinel = document.createElement('div'); sentinel.className = 'book-sentinel';
-    function next() {
-      if (loading || done) return;
-      if (n >= max) { finish(); return; }
-      loading = true; n += 1;
-      const fig = document.createElement('figure'); fig.className = 'book-page';
-      const img = new Image(); img.alt = b.title + ' ' + n + '쪽'; img.decoding = 'async';
-      img.onload = () => { loading = false; fig.innerHTML = ''; fig.append(img, Object.assign(document.createElement('figcaption'), { textContent: n + '쪽' })); watch(); };
-      img.onerror = () => { loading = false; n -= 1; fig.remove(); finish(); };
-      fig.innerHTML = '<div class="book-load">' + n + '쪽 불러오는 중…</div>';
-      box.append(fig); img.src = dir + '/' + n + '.' + ext;
+      <div class="bk-bar">
+        <button type="button" class="bk-btn" data-d="-1" aria-label="이전 쪽">◀</button>
+        <div class="bk-mid"><input class="bk-in" type="number" inputmode="numeric" min="1" value="1" aria-label="쪽 번호"> <span class="bk-tot"></span></div>
+        <button type="button" class="bk-btn" data-d="1" aria-label="다음 쪽">▶</button>
+      </div>
+      <div class="bk-view"><div class="bk-msg">불러오는 중…</div></div>
+      <div class="bk-bar bk-bar2">
+        <button type="button" class="bk-btn" data-d="-1" aria-label="이전 쪽">◀</button>
+        <div class="bk-mid bk-pos"></div>
+        <button type="button" class="bk-btn" data-d="1" aria-label="다음 쪽">▶</button>
+      </div>`;
+    const view = app.querySelector('.bk-view'), inp = app.querySelector('.bk-in'), tot = app.querySelector('.bk-tot'), pos = app.querySelector('.bk-pos');
+    let names = null, total = null, cur = 0, token = 0;
+    const src = i => dir + '/' + (names ? encodeURIComponent(names[i]) : (i + 1) + '.' + ext);
+    function setTotal(n) { total = n; tot.textContent = total ? '/ ' + total + '쪽' : ''; }
+    function show(i, scroll) {
+      if (i < 0) i = 0;
+      if (total && i >= total) i = total - 1;
+      cur = i; const my = ++token;
+      inp.value = i + 1; pos.textContent = (i + 1) + (total ? ' / ' + total : '') + '쪽';
+      try { localStorage.setItem(key, String(i)); } catch (_) {}
+      view.innerHTML = '<div class="bk-msg">' + (i + 1) + '쪽 불러오는 중…</div>';
+      const img = new Image(); img.alt = b.title + ' ' + (i + 1) + '쪽'; img.decoding = 'async';
+      img.onload = () => { if (my !== token) return; view.innerHTML = ''; view.append(img); preload(i + 1); };
+      img.onerror = () => {
+        if (my !== token) return;
+        if (!total && i > 0) { setTotal(i); show(i - 1); view.insertAdjacentHTML('beforeend', ''); return; }
+        view.innerHTML = '<div class="bk-msg">' + (i === 0 ? '이 교재의 사진이 아직 없어요. ' + dir + ' 폴더에 사진을 넣어 주세요.' : '사진을 불러오지 못했어요.') + '</div>';
+      };
+      img.src = src(i);
+      if (scroll) window.scrollTo({ top: Math.max(0, app.getBoundingClientRect().top + window.scrollY - 60), behavior: 'auto' });
     }
-    function finish() {
-      done = true; io.disconnect();
-      end.hidden = false;
-      end.textContent = n ? '마지막 쪽이에요. (총 ' + n + '쪽)' : '이 교재의 사진이 아직 없어요. books/' + b.id + ' 폴더에 1.' + ext + ', 2.' + ext + ' … 를 넣어 주세요.';
-    }
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) next(); }, { rootMargin: '1200px 0px' });
-    sentinel.remove();
-    function watch() { io.unobserve(sentinel); io.observe(sentinel); }
-    function showNames(names) {
-      sentinel.remove(); const lazy = names.slice();
-      lazy.forEach((nm, i) => {
-        const fig = document.createElement('figure'); fig.className = 'book-page';
-        const img = new Image(); img.alt = b.title + ' ' + (i + 1) + '쪽'; img.loading = 'lazy'; img.decoding = 'async';
-        img.src = dir + '/' + encodeURIComponent(nm);
-        img.onerror = () => fig.remove();
-        fig.append(img, Object.assign(document.createElement('figcaption'), { textContent: (i + 1) + '쪽' }));
-        box.append(fig);
-      });
-      end.hidden = false; end.textContent = '마지막 쪽이에요. (총 ' + names.length + '쪽)';
-    }
-    if (b.files && b.files.length) { showNames(b.files); return; }
-    box.innerHTML = '<div class="book-load">불러오는 중…</div>';
-    listBook(b).then(names => {
-      box.innerHTML = '';
-      if (names && names.length) showNames(names);
-      else { box.after(sentinel); io.observe(sentinel); next(); }
-    });
+    function preload(i) { if (total && i >= total) return; const im = new Image(); im.src = src(i); }
+    function go1(d) { const n = cur + d; if (n < 0) return; if (total && n >= total) return; show(n, true); }
+    app.querySelectorAll('.bk-btn').forEach(bt => bt.addEventListener('click', () => go1(+bt.dataset.d)));
+    inp.addEventListener('change', () => { const v = parseInt(inp.value, 10); if (v >= 1) show(v - 1, true); else inp.value = cur + 1; });
+    const onKey = ev => {
+      if (!app.contains(view)) { document.removeEventListener('keydown', onKey); return; }
+      if (ev.target && ev.target.tagName === 'INPUT') return;
+      if (ev.key === 'ArrowRight') go1(1); else if (ev.key === 'ArrowLeft') go1(-1);
+    };
+    document.addEventListener('keydown', onKey);
+    /* 마지막으로 보던 쪽 기억 */
+    let start = 0; try { start = parseInt(localStorage.getItem(key), 10) || 0; } catch (_) {}
+    const begin = () => { if (total && start >= total) start = 0; show(start, false); };
+    if (b.pages) { setTotal(b.pages); begin(); }
+    else if (b.files && b.files.length) { names = b.files; setTotal(names.length); begin(); }
+    else listBook(b).then(list => { if (list && list.length) { names = list; setTotal(list.length); } begin(); });
   }
 
   function viewUnit(gradeId, unitId) {
@@ -757,6 +779,23 @@ window.makePool = function (unitId, si, level, n) {
           <div class="answer">${e.a}</div>
         </details>`).join('')}
     `);
+
+    /* 개념 설명 안의 '예시' 는 눌러야 풀이가 열리도록 접어 둠 */
+    app.querySelectorAll('.ex').forEach(el => {
+      const q = el.querySelector(':scope > .exq'), label = el.querySelector(':scope > .label');
+      if (!q || el.tagName === 'DETAILS') return;
+      const d = document.createElement('details'); d.className = 'ex ex-fold';
+      const sm = document.createElement('summary');
+      if (label) sm.append(label);
+      sm.append(q);
+      const hint = document.createElement('div'); hint.className = 'ex-hint'; hint.textContent = '직접 풀어 본 뒤 눌러서 풀이를 확인하세요.';
+      sm.append(hint);
+      d.append(sm);
+      const body = document.createElement('div'); body.className = 'ex-body';
+      while (el.firstChild) body.append(el.firstChild);
+      d.append(body);
+      el.replaceWith(d);
+    });
 
     app.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click', ev => {
       ev.preventDefault();
