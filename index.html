@@ -622,6 +622,24 @@ window.makePool = function (unitId, si, level, n) {
         </div>`).join('')}`;
   }
 
+  /* 사진 이름이 1.jpg … 가 아니어도 되도록, GitHub 저장소의 폴더 안 사진 목록을 자동으로 읽어 이름순으로 보여줍니다 */
+  const bookCache = {};
+  function listBook(b) {
+    const dir = (b.dir || 'books/' + b.id).replace(/\/$/, '');
+    if (bookCache[dir]) return bookCache[dir];
+    let repo = b.repo;
+    if (!repo) {
+      const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+      if (m) { const seg = location.pathname.split('/').filter(Boolean)[0]; repo = m[1] + '/' + (seg && !/\.html?$/.test(seg) ? seg : m[1] + '.github.io'); }
+    }
+    bookCache[dir] = !repo ? Promise.resolve(null)
+      : fetch('https://api.github.com/repos/' + repo + '/contents/' + dir.split('/').map(encodeURIComponent).join('/'))
+        .then(r => r.ok ? r.json() : null)
+        .then(j => Array.isArray(j) ? j.filter(f => f.type === 'file' && /\.(jpe?g|png|webp|gif)$/i.test(f.name)).map(f => f.name).sort((x, y) => x.localeCompare(y, undefined, { numeric: true })) : null)
+        .catch(() => null);
+    return bookCache[dir];
+  }
+
   /* ---------- 교재 목록 / 교재 보기 (사진은 books/<교재id>/1.jpg, 2.jpg … 로 넣기) ---------- */
   function viewBooks(gradeId) {
     const data = readyGrades()[gradeId];
@@ -634,11 +652,20 @@ window.makePool = function (unitId, si, level, n) {
       ${list.length ? `<div class="grid wide">${list.map(b => `
         <a class="choice book-card" href="#/math/${gradeId}/books/${b.id}">
           <div class="book-cover"><img src="${b.dir || 'books/' + b.id}/${b.cover || 'cover.' + (b.ext || 'jpg')}" alt="" loading="lazy"
-            onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${b.dir || 'books/' + b.id}/1.${b.ext || 'jpg'}'}else{this.style.display='none'}"><span class="book-emoji">📘</span></div>
+            data-book="${b.id}"><span class="book-emoji">📘</span></div>
           <div class="name">${b.title}</div>
           ${b.desc ? `<div class="meta">${b.desc}</div>` : ''}
         </a>`).join('')}</div>`
         : '<p class="lead">아직 등록된 교재가 없어요.</p>'}`;
+    app.querySelectorAll('.book-cover img').forEach(img => {
+      const b = list.find(x => x.id === img.dataset.book), dir = b.dir || 'books/' + b.id;
+      img.onerror = () => {
+        img.onerror = () => { img.style.display = 'none'; };
+        if (b.files && b.files.length) { img.src = dir + '/' + b.files[0]; return; }
+        listBook(b).then(names => { if (names && names.length) img.src = dir + '/' + names[0]; else img.src = dir + '/1.' + (b.ext || 'jpg'); });
+      };
+      img.src = dir + '/' + (b.cover || 'cover.' + (b.ext || 'jpg'));
+    });
   }
 
   function viewBook(gradeId, bookId) {
@@ -656,7 +683,7 @@ window.makePool = function (unitId, si, level, n) {
     const box = app.querySelector('.book-pages'), end = app.querySelector('.book-end');
     app.querySelector('.book-top').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
     let n = 0, loading = false, done = false;
-    const sentinel = document.createElement('div'); sentinel.className = 'book-sentinel'; box.after(sentinel);
+    const sentinel = document.createElement('div'); sentinel.className = 'book-sentinel';
     function next() {
       if (loading || done) return;
       if (n >= max) { finish(); return; }
@@ -674,8 +701,27 @@ window.makePool = function (unitId, si, level, n) {
       end.textContent = n ? '마지막 쪽이에요. (총 ' + n + '쪽)' : '이 교재의 사진이 아직 없어요. books/' + b.id + ' 폴더에 1.' + ext + ', 2.' + ext + ' … 를 넣어 주세요.';
     }
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) next(); }, { rootMargin: '1200px 0px' });
+    sentinel.remove();
     function watch() { io.unobserve(sentinel); io.observe(sentinel); }
-    io.observe(sentinel); next();
+    function showNames(names) {
+      sentinel.remove(); const lazy = names.slice();
+      lazy.forEach((nm, i) => {
+        const fig = document.createElement('figure'); fig.className = 'book-page';
+        const img = new Image(); img.alt = b.title + ' ' + (i + 1) + '쪽'; img.loading = 'lazy'; img.decoding = 'async';
+        img.src = dir + '/' + encodeURIComponent(nm);
+        img.onerror = () => fig.remove();
+        fig.append(img, Object.assign(document.createElement('figcaption'), { textContent: (i + 1) + '쪽' }));
+        box.append(fig);
+      });
+      end.hidden = false; end.textContent = '마지막 쪽이에요. (총 ' + names.length + '쪽)';
+    }
+    if (b.files && b.files.length) { showNames(b.files); return; }
+    box.innerHTML = '<div class="book-load">불러오는 중…</div>';
+    listBook(b).then(names => {
+      box.innerHTML = '';
+      if (names && names.length) showNames(names);
+      else { box.after(sentinel); io.observe(sentinel); next(); }
+    });
   }
 
   function viewUnit(gradeId, unitId) {
