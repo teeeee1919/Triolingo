@@ -13,6 +13,7 @@
 */
 window.BOOKS = {
   m3: [
+    { id: 'basicssen31', title: '베이직쎈 중3-1' },
     // { id: 'ssen', title: '쎈 중3-1', desc: '유형 연습', ext: 'jpg' },
     // { id: 'rpm', title: 'RPM 중3', ext: 'jpg' },
   ],
